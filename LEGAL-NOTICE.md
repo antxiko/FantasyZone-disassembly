@@ -4,7 +4,7 @@
 
 ## Who owns what
 
-**The game is not ours.** *Fantasy Zone* is a **Sega** game (1983) for the MSX. All rights over the game remain with
+**The game is not ours.** *Fantasy Zone* is a game by **Sega** and **Pony Canyon** (1986) for the MSX. All rights over the game remain with
 their holders.
 
 **What is ours** are the tools in this repository, the comments in the listing,
