@@ -1,0 +1,27 @@
+# b07: graficos, mapa y bases de la ronda 4
+B 0xA000 ===== RONDA 4 =====
+D 0xA000 0xA800 letras  Las 256 letras de la ronda, de 8 en 8 bytes
+F 0xA000 8
+D 0xA800 0xaa94 colores  Sus colores en tiras: parejas (color, cuantos) hasta un cuantos 0
+F 0xA800 16
+D 0xaa94 0xAB00 resto_1  Sin lector: relleno entre los colores y los sprites
+F 0xaa94 16
+D 0xAB00 0xAE80 sprites  Sprites 0x60 a 0xCF: enemigos, jefe y tiros
+F 0xAB00 16
+D 0xAE80 0xB980 mapa  22 filas de 128 letras
+F 0xAE80 32
+D 0xB980 0xb9d0 jefe_dibujo  El jefe, 10 filas de 8 letras
+F 0xB980 8
+D 0xb9d0 0xBA80 resto_2  Se copia a la RAM hasta 0xBA66 con el jefe, pero no se pinta; lo demas no lo lee nadie
+F 0xb9d0 16
+D 0xBA80 0xBAB0 bases  Seis bases: a caballo de la costura, columna, otra columna, y, vida, donde esta en el mapa (2) y letra que la borra
+F 0xBA80 8
+B 0xBAB0 ===== MUSICAS COMUNES (0xD4D3 en la RAM) =====
+D 0xBAB0 0xbac0 musica_3  Jefe destruido: cuadros por nota, curvas y listas
+D 0xbac0 0xbb30 musica_5  El jefe: cuadros por nota, curvas y seis listas
+D 0xbb30 0xbb5e musica_7  GAME OVER: cuadros por nota, curvas y seis listas
+D 0xbb5e 0xbd42 comunes_a  Patrones 0x1A a 0x30 del canal A
+D 0xbd42 0xbefb comunes_b  Patrones 0x15 a 0x25 del canal B
+D 0xbefb 0xbf43 comunes_c  Patrones 6 a 9 del ritmo
+D 0xbf43 0xbf50 resto_3  Se copia a la RAM y no se toca: relleno
+D 0xbf50 0xC000 resto_4  Sin lector: copia de 0x80B8 a 0x8167 de b00

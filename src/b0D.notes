@@ -1,0 +1,399 @@
+# b0D: la ronda 8 (la culebra) y el final
+B 0xA000 ===== LA RONDA 8 =====
+L 0xA000 ronda8  Un paso; lo llama el modo 3
+C 0xA005 la nave estalla
+C 0xA00B hay culebra
+C 0xA010 es el final
+C 0xA013 la siguiente
+C 0xA01C las nueve han caido?
+C 0xA022 con el truco de STOP
+C 0xA024 se monta una vez la pantalla
+L 0xA027 al_final  Sprites fuera, puntos y musica
+C 0xA029 desde ahora, el final
+C 0xA02C callado
+C 0xA02F la musica del final a 0xDA00
+L 0xA04A al_final_sprites  La copia de la RAM tambien
+C 0xA052 1000000 de puntos
+C 0xA057 el truco se gasta
+C 0xA05D medio segundo
+C 0xA063 sonido 1: la musica cargada
+L 0xA06A culebra_monta  Campo vacio con el morro a la derecha, y la cabeza dentro
+C 0xA075 hay culebra
+C 0xA083 sus variables, a cero
+C 0xA08E la cabeza
+C 0xA090 sin danio
+C 0xA09D el dibujo del final, a 0xC000
+D 0xA0A3 0xA0A7 cabeza  Sprite de la cabeza: y = 0x5B, x = 0xEC, dibujo 0x9C y color negro
+L 0xA0A7 culebra_paso  La culebra, la nave y los choques
+C 0xA0B4 el tiempo del arma
+L 0xA0BE culebra_quieta  La nave estalla: todo parado
+L 0xA0BF campo_a_pantalla  Las 22 filas del bufer a la pantalla
+L 0xA0CE campo_1  256 bytes
+L 0xA0E1 campo_2  256 bytes
+L 0xA0F4 campo_3  192 bytes
+L 0xA0F9 campo_vacio  704 letras 0x2F
+L 0xA107 campo_morro  Dos columnas en el borde derecho: el morro de la nave gigante del final
+L 0xA11C campo_columna  Nueve letras
+L 0xA11E campo_letra  Una
+D 0xA12B 0xA134 morro_1  Columna 30
+D 0xA134 0xA13D morro_2  Columna 31
+B 0xA13D ===== LA CULEBRA =====
+L 0xA13D culebra  La cabeza sigue un recorrido y deja cuerpo: ocupa una letra cada tantas vueltas
+C 0xA147 vueltas por letra, segun la culebra
+C 0xA150 todavia no
+C 0xA162 el recorrido de esta
+C 0xA16B cada orden: hacia donde y cuantas letras
+C 0xA172 va hacia atras
+C 0xA177 0xFF: ha llegado
+C 0xA182 (dy, dx) de la cabeza
+C 0xA18D lo que avanza en el bufer
+C 0xA194 empieza en la fila 10, columna 30
+L 0xA19F culebra_avanza  Letra 0xD0: el cuerpo
+C 0xA1A3 deja cuerpo
+C 0xA1AC la cabeza, ocho puntos
+C 0xA1C1 quedan pasos de esta orden
+C 0xA1C9 la orden siguiente
+L 0xA1CE culebra_llega  La nave ya no tiene sitio: estalla
+L 0xA1D9 culebra_atras  Recorrido al reves; nadie pone 0xF017, asi que no se usa
+C 0xA1DE los desplazamientos, del reves
+C 0xA205 ha vuelto a la boca
+D 0xA20E 0xA216 culebra_bufer  Lo que se corre en el bufer: izquierda, derecha, arriba y abajo
+F 0xA20E w4
+D 0xA216 0xA21E culebra_bufer_atras  Lo contrario
+F 0xA216 w4
+D 0xA21E 0xA226 culebra_sprite  Lo que se corre la cabeza: (dy, dx)
+F 0xA21E 2
+D 0xA226 0xA22F culebra_vueltas  Vueltas por letra: de 9 la primera a 1 la novena
+D 0xA22F 0xA241 culebra_dir  Los nueve recorridos
+F 0xA22F w9
+D 0xA241 0xA6B6 culebra_recorridos  Parejas (hacia donde, cuantas letras) hasta 0xFF: 0 izquierda, 1 derecha, 2 arriba y 3 abajo
+F 0xA241 16
+B 0xA6B6 ===== CHOQUES DE LA RONDA 8 =====
+L 0xA6B6 choque_cuerpo  El cuerpo es una pared: si la nave se mete en una letra que no es fondo, vuelve a donde estaba
+C 0xA6BE su fila
+C 0xA6CC su columna
+C 0xA6DE baja: se miran sus pies
+L 0xA6EA choque_cuerpo_x  Y de lado
+C 0xA6F0 a la derecha: su borde de delante
+L 0xA6FB choque_cuerpo_letra  La letra que toca
+L 0xA705 choque_cuerpo_fila  32 por fila
+C 0xA719 no es fondo
+C 0xA725 la de debajo
+C 0xA728 o la de encima
+L 0xA72B choque_cuerpo_2  Y la de al lado
+L 0xA73A choque_cuerpo_mira  La segunda letra
+C 0xA743 tampoco es fondo
+C 0xA749 aqui se puede estar
+L 0xA753 choque_cuerpo_vuelve  A la posicion anterior
+C 0xA759 las patas, 16 mas abajo
+L 0xA768 choque_cabeza  La nave contra la cabeza
+C 0xA778 por encima
+C 0xA783 por debajo
+C 0xA78E por la izquierda
+C 0xA799 por la derecha
+C 0xA79C la nave estalla
+L 0xA7A1 choque_cabeza_no  Los disparos contra la cabeza
+L 0xA7A9 golpes_cabeza  Nueve disparos
+L 0xA7B3 golpe_cabeza  En vuelo?
+C 0xA7C7 no
+C 0xA7CF la bomba inteligente la mata de una
+C 0xA7DC medio alto
+C 0xA7E4 medio ancho
+C 0xA7F8 la caja: el disparo, con 8 puntos y su tamano a cada lado
+C 0xA81C por encima
+C 0xA824 por debajo
+C 0xA82D por la izquierda
+C 0xA835 por la derecha
+C 0xA841 se gasta o sigue
+C 0xA852 el danio que lleva
+C 0xA855 mas el de este disparo
+C 0xA864 lo que aguanta esta culebra
+C 0xA866 aguanta
+L 0xA867 culebra_cae  Cae: a por la siguiente
+D 0xA871 0xA87A danio_culebra  Danio: 8, 8, 8 (fuego), 4 (inteligente, no se llega a usar), de una (pesada), 2, 4, 8 y 4
+D 0xA87A 0xA883 culebra_vida  Lo que aguanta cada una de las nueve
+D 0xA883 0xA88C disparo_tras_culebra  2: se gasta; 1: sigue
+D 0xA88C 0xA89E caja_culebra  Medio alto y medio ancho de cada disparo
+F 0xA88C 2
+B 0xA89E ===== EL FINAL =====
+L 0xA89E final  La nave gigante entra por la derecha, le brilla la cabina y pasan los creditos
+C 0xA8A2 ya toca el texto
+L 0xA8AE final_texto  El texto
+L 0xA8B2 creditos  Suben una fila cada 17 vueltas, detras del dibujo
+C 0xA8B6 ya en marcha
+C 0xA8B9 desde el dibujo
+L 0xA8BF creditos_pinta  24 filas desde donde van
+C 0xA8CF acabados
+C 0xA8D7 17 vueltas
+C 0xA8EB 97 filas
+C 0xA8F3 una fila mas abajo
+L 0xA8FB creditos_fin  500 cuadros con el ultimo letrero y otra vez la ronda 1
+C 0xA900 500 cuadros
+C 0xA909 modo 4: fin de ronda
+C 0xA910 no se ha perdido ninguna nave
+C 0xA916 dos segundos
+L 0xA91D entra_gigante  El dibujo entra por la derecha, una columna cada diez vueltas
+C 0xA928 cuantas columnas
+L 0xA936 entra_columna  22 filas
+L 0xA940 entra_letra  Una
+C 0xA952 no quedan
+C 0xA961 la columna anterior
+L 0xA968 entra_brilla  Ya ha entrado: el destello
+L 0xA977 entra_cuenta  Diez vueltas por columna
+C 0xA990 31 columnas
+C 0xA993 ya esta dentro
+L 0xA999 destello  Quince dibujos de 4 por 4 letras, diez vueltas cada uno
+C 0xA999 donde esta el destello en el bufer
+C 0xA9A0 16 letras por dibujo
+L 0xA9B3 destello_fila  Cuatro letras
+C 0xA9E9 diez vueltas
+C 0xA9F8 quince dibujos
+C 0xA9FB al texto
+D 0xAA01 0xACC1 gigante  El dibujo del final: 22 filas de 32 letras
+F 0xAA01 32
+D 0xACC1 0xADB1 destello_dibujos  Quince dibujos de 4 por 4 letras
+F 0xACC1 4
+L 0xADB1 creditos_a_ram  Despliega el texto detras del dibujo: 0xBB son ocho huecos y 0xAA el final; lo demas va de ocho en ocho
+L 0xADB7 creditos_trozo  Ocho letras
+C 0xADBC se acabo
+C 0xADC0 ocho huecos
+L 0xADC2 creditos_copia  Tal cual
+L 0xADCA creditos_huecos  Ocho ceros
+L 0xADD4 creditos_ya  Desplegado
+D 0xADD5 0xB236 creditos_texto  El final contado y los creditos, 98 filas; el marcador de fin 0xAA esta en 0xB235
+F 0xADD5 16
+D 0xB236 0xB359 resto_colores  Sin lector: parejas (color, cuantos) como las de 0x4384, que acaban en 0x11 0x19 y ceros
+F 0xB236 16
+D 0xB359 0xB800 resto_creditos  Sin lector: los creditos desde MUSIC BY sin desplegar, cuatro columnas mas a la derecha, y detras restos de otro programa
+F 0xB359 32
+B 0xb800 ===== MUSICA: EL FINAL =====
+D 0xb800 0xb804 musica_final  10 cuadros por nota y la curva de volumen de A, B y C
+F 0xb800 4
+D 0xb804 0xb8d0 listas_final  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xb804 34
+D 0xb8d0 0xbb34 canal_a_final  Patrones 1 a 18 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xb8d0 34
+D 0xbb34 0xbc22 resto_a_final  Los patrones 19 a 25 no estan en ninguna lista: relleno
+F 0xbb34 34
+D 0xbc22 0xbe86 canal_b_final  Patrones 1 a 18 del canal B
+F 0xbc22 34
+D 0xbe86 0xbeca resto_b_final  Los patrones 19 a 20 no estan en ninguna lista: relleno
+F 0xbe86 34
+D 0xbeca 0xbf24 ritmo_final  Patrones 1 a 5 del ritmo
+F 0xbeca 18
+D 0xbf24 0xc000 resto_c_final  Se copia a la RAM y no se toca: relleno
+F 0xbf24 16
+# --- lo que sigue lo pone tools/anota.py ---
+C 0xa000 nave: 0 colocar, 1 volando, 2 estallando
+C 0xa006 ronda 8: 0 montar, 1 culebra, 2 final
+C 0xa017 culebra de la ronda 8
+C 0xa01e el truco de STOP
+C 0xa032 la musica de la ronda
+C 0xa038 de HL a DE, entero
+C 0xa042 FILVRM
+C 0xa045 sprite 0: y de la nave
+C 0xa054 suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0xa05a el truco de STOP
+C 0xa060 espera: HL cuadros parado
+C 0xa065 suena: Toca el sonido A guardando los registros
+C 0xa06a campo_vacio: 704 letras 0x2F
+C 0xa06d campo_morro: Dos columnas en el borde derecho
+C 0xa070 campo_a_pantalla: Las 22 filas del bufer a la pantalla
+C 0xa078 tiro que se recoloca
+C 0xa07b la culebra: donde esta la cabeza en el bufer
+C 0xa085 Sprite de la cabeza
+C 0xa088 sprite 11: los enemigos
+C 0xa091 dano que lleva la culebra
+C 0xa094 El dibujo del final
+C 0xa097 mapa de la ronda
+C 0xa09f creditos_a_ram: Despliega el texto detras del dibujo
+C 0xa0a7 nave: 0 colocar, 1 volando, 2 estallando
+C 0xa0ac La nave estalla
+C 0xa0ae culebra: La cabeza sigue un recorrido y deja cuerpo
+C 0xa0b1 campo_a_pantalla: Las 22 filas del bufer a la pantalla
+C 0xa0b7 choque_cuerpo: El cuerpo es una pared
+C 0xa0ba choque_cabeza: La nave contra la cabeza
+C 0xa0c2 SETWRT: direccion de escritura
+C 0xa0c5 bufer de la pantalla (22 filas)
+C 0xa0d0 256 bytes
+C 0xa0d5 SETWRT: direccion de escritura
+C 0xa0e3 256 bytes
+C 0xa0e8 SETWRT: direccion de escritura
+C 0xa0f6 192 bytes
+C 0xa0f9 bufer de la pantalla (22 filas)
+C 0xa104 de HL a DE, entero
+C 0xa107 Columna 30
+C 0xa10e campo_columna: Nueve letras
+C 0xa111 Columna 31
+C 0xa118 campo_columna: Nueve letras
+C 0xa13d culebra de la ronda 8
+C 0xa143 Vueltas por letra
+C 0xa148 la culebra: cuadros
+C 0xa14c la culebra: cuadros
+C 0xa152 la culebra: cuadros
+C 0xa155 culebra de la ronda 8
+C 0xa15c Los nueve recorridos
+C 0xa163 la culebra: orden
+C 0xa16e la culebra va hacia atras
+C 0xa17d Lo que se corre la cabeza
+C 0xa187 Lo que se corre en el bufer
+C 0xa18e tiro que se recoloca
+C 0xa192 Letra 0xD0
+C 0xa197 la culebra: donde esta la cabeza en el bufer
+C 0xa19c tiro que se recoloca
+C 0xa19f la culebra: donde esta la cabeza en el bufer
+C 0xa1a5 la culebra: donde esta la cabeza en el bufer
+C 0xa1a8 sprite 11: los enemigos
+C 0xa1af x del sprite 11
+C 0xa1b3 x del sprite 11
+C 0xa1b6 la culebra: pasos de la orden
+C 0xa1ba la culebra: pasos de la orden
+C 0xa1c3 la culebra: pasos de la orden
+C 0xa1c6 la culebra: orden
+C 0xa1ca la culebra: orden
+C 0xa1d0 la culebra ha llegado
+C 0xa1d5 nave: 0 colocar, 1 volando, 2 estallando
+C 0xa1e4 DE = la entrada de la tabla
+C 0xa1e5 la culebra: donde esta la cabeza en el bufer
+C 0xa1eb la culebra: donde esta la cabeza en el bufer
+C 0xa1ee la culebra: pasos de la orden
+C 0xa1f2 la culebra: pasos de la orden
+C 0xa1fb la culebra: pasos de la orden
+C 0xa1fe la culebra: orden
+C 0xa202 la culebra: orden
+C 0xa20a la culebra ha llegado
+C 0xa6b6 ficha de la nave
+C 0xa6ba sprite 0: y de la nave
+C 0xa6c9 de paso
+C 0xa6d5 de paso
+C 0xa6d8 y
+C 0xa6db y anterior
+C 0xa6e1 de paso
+C 0xa6e7 de paso
+C 0xa6ea x
+C 0xa6ed x anterior
+C 0xa6f3 de paso
+C 0xa6f8 de paso
+C 0xa6fb de paso
+C 0xa708 de paso
+C 0xa70f bufer de la pantalla (22 filas)
+C 0xa713 de paso
+C 0xa71f y
+C 0xa722 y anterior
+C 0xa72e x
+C 0xa731 x anterior
+C 0xa734 La segunda letra
+C 0xa73c de paso
+C 0xa740 lo que dice la tabla
+C 0xa746 y
+C 0xa74c x
+C 0xa74f x anterior
+C 0xa753 y anterior
+C 0xa756 y
+C 0xa75b y de las patas
+C 0xa75e x anterior
+C 0xa761 x
+C 0xa764 x de las patas
+C 0xa768 sprite 0: y de la nave
+C 0xa76c sprite 11: los enemigos
+C 0xa770 y
+C 0xa775 y
+C 0xa77b y
+C 0xa780 y
+C 0xa786 x
+C 0xa78b x
+C 0xa791 x
+C 0xa796 x
+C 0xa79e nave: 0 colocar, 1 volando, 2 estallando
+C 0xa7a1 sprite del enemigo que se mira
+C 0xa7a5 golpes_cabeza: Nueve disparos
+C 0xa7a9 una ficha antes de las bombas
+C 0xa7ad sprite 1
+C 0xa7c2 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0xa7ca que disparo es (para el danio)
+C 0xa7d2 que disparo es (para el danio)
+C 0xa7d8 Medio alto y medio ancho de cada disparo
+C 0xa7dd caja del choque: y menor
+C 0xa7e0 caja del choque: y mayor
+C 0xa7e5 caja del choque: x menor
+C 0xa7e8 caja del choque: x mayor
+C 0xa7eb caja del choque: y menor
+C 0xa7ee y
+C 0xa7f5 caja del choque: y mayor
+C 0xa7ff caja del choque: x menor
+C 0xa802 x
+C 0xa809 caja del choque: x mayor
+C 0xa80c x
+C 0xa813 sprite del enemigo que se mira
+C 0xa817 caja del choque: y menor
+C 0xa81f caja del choque: y mayor
+C 0xa828 caja del choque: x menor
+C 0xa830 caja del choque: x mayor
+C 0xa838 que disparo es (para el danio)
+C 0xa83d 2
+C 0xa842 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0xa845 que disparo es (para el danio)
+C 0xa84a Danio
+C 0xa84e lo que dice la tabla
+C 0xa84f contador del bucle
+C 0xa856 dano que lleva la culebra
+C 0xa85a culebra de la ronda 8
+C 0xa860 Lo que aguanta cada una de las nueve
+C 0xa869 ronda 8: 0 montar, 1 culebra, 2 final
+C 0xa86c disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0xa89e final: a los creditos
+C 0xa8a4 campo_vacio: 704 letras 0x2F
+C 0xa8a7 entra_gigante: El dibujo entra por la derecha, una columna cada diez vueltas
+C 0xa8aa campo_a_pantalla: Las 22 filas del bufer a la pantalla
+C 0xa8ae creditos: Suben una fila cada 17 vueltas, detras del dibujo
+C 0xa8b2 creditos: en marcha
+C 0xa8bc creditos: por donde van
+C 0xa8bf creditos: por donde van
+C 0xa8c8 LDIRVM
+C 0xa8cb creditos: acabados
+C 0xa8d0 creditos: cuadros
+C 0xa8d4 creditos: cuadros
+C 0xa8dc creditos: cuadros
+C 0xa8e1 creditos: en marcha
+C 0xa8e4 creditos: filas
+C 0xa8e8 creditos: filas
+C 0xa8ed 500 cuadros con el ultimo letrero y otra vez la ronda 1
+C 0xa8f0 creditos: por donde van
+C 0xa8f7 creditos: por donde van
+C 0xa8fd creditos: acabados
+C 0xa903 espera: HL cuadros parado
+C 0xa906 pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0xa90b modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xa913 calla: Silencio, guardando los registros
+C 0xa919 espera: HL cuadros parado
+C 0xa924 mapa de la ronda
+C 0xa930 final: columnas que han entrado
+C 0xa933 final: columnas por pintar
+C 0xa938 final: columna de la pantalla
+C 0xa93c final: columna del dibujo
+C 0xa94b Una
+C 0xa94e final: columnas por pintar
+C 0xa956 final: columnas por pintar
+C 0xa959 final: columna de la pantalla
+C 0xa95d final: columna del dibujo
+C 0xa968 final: ya ha entrado
+C 0xa96c Diez vueltas por columna
+C 0xa96f final: a los creditos
+C 0xa973 destello: Quince dibujos de 4 por 4 letras, diez vueltas cada uno
+C 0xa977 final: cuadros
+C 0xa97b final: cuadros
+C 0xa983 final: cuadros
+C 0xa986 final: columnas que han entrado
+C 0xa98a final: columnas que han entrado
+C 0xa98d final: columnas por pintar
+C 0xa995 final: ya ha entrado
+C 0xa99d final: dibujo del destello
+C 0xa9df Cuatro letras
+C 0xa9e2 final: cuadros del destello
+C 0xa9e6 final: cuadros del destello
+C 0xa9ee final: cuadros del destello
+C 0xa9f1 final: dibujo del destello
+C 0xa9f5 final: dibujo del destello
+C 0xa9fd final: a los creditos
+C 0xadb1 El final contado y los creditos, 98 filas
+C 0xadb4 creditos

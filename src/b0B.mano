@@ -1,0 +1,12 @@
+# b0B: graficos, mapa y bases de la ronda 8
+B 0xA000 ===== RONDA 8 =====
+D 0xA000 0xA800 letras  Las 256 letras de la ronda, de 8 en 8 bytes
+F 0xA000 8
+D 0xA800 0xaa66 colores  Sus colores en tiras: parejas (color, cuantos) hasta un cuantos 0
+F 0xA800 16
+D 0xaa66 0xAB00 resto_1  Sin lector: relleno entre los colores y los sprites
+F 0xaa66 16
+D 0xAB00 0xAE80 sprites  Sprites 0x60 a 0xCF: enemigos, jefe y tiros
+F 0xAB00 16
+D 0xAE80 0xC000 resto_3  Sin lector: esta ronda no tiene mapa, ni jefe, ni bases; hay copias de otra version de b00 (el GAME OVER y las letras de la portada), de los colores de la portada y de los sprites comunes
+F 0xAE80 16

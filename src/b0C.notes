@@ -1,0 +1,540 @@
+# b0C: la tienda y la pantalla de elegir piezas
+B 0xA000 ===== LA TIENDA =====
+L 0xA000 tienda  Un paso; lo llama el modo 2
+C 0xA004 es la pantalla de elegir piezas
+C 0xA00C ya se esta dentro
+C 0xA00F callado
+C 0xA018 doce piezas
+L 0xA01E tienda_monta_pieza  El precio y el cartel; sin poner 0xE53E, asi que la primera vuelta ensenia doce veces el mismo dibujo
+C 0xA01F el precio
+C 0xA022 el dibujo, o SOLD OUT
+C 0xA02D la pantalla y la musica
+C 0xA039 la nave y el letrero EXIT
+C 0xA03C el disparo que se traia no cuenta
+D 0xA040 0xA04C tienda_sprites  La nave de la tienda y las dos mitades de EXIT: y, x, dibujo y color
+F 0xA040 4
+L 0xA04C tienda_dentro  La nave va por la tienda; en los bordes corre la tienda
+C 0xA04C B = 1: toca correr
+C 0xA055 izquierda
+C 0xA05D en el borde
+C 0xA068 mira a la izquierda
+L 0xA070 tienda_derecha  Derecha
+C 0xA07A en el borde
+C 0xA083 mira a la derecha
+L 0xA088 tienda_mueve  Tres puntos por vuelta
+C 0xA08B las cuatro direcciones
+C 0xA0A7 techo: 0x27
+L 0xA0B3 tienda_suelo  Suelo: 0xAF
+L 0xA0BF tienda_corre  Una letra cada dos vueltas en el borde
+C 0xA0C8 cada dos
+C 0xA0D9 hasta la columna 32
+L 0xA0E3 tienda_corre_izq  Hacia la izquierda, sin pasar de 0
+L 0xA0EE tienda_pinta  17 filas a la pantalla
+C 0xA0F7 de la fila 4 en adelante
+L 0xA100 tienda_pinta_1  256 bytes
+L 0xA113 tienda_pinta_2  256 bytes
+L 0xA126 tienda_pinta_3  32 bytes
+C 0xA12A los carteles, la compra y la salida
+B 0xA12E ===== ELEGIR ENTRE LO QUE SE TIENE =====
+L 0xA12E piezas  Un menu con lo que ya se tiene: motor, arma y bomba
+C 0xA133 ya montado
+C 0xA138 a salir
+C 0xA144 "PARTS SELECT"
+C 0xA150 "SPEED UP" y "EXIT"
+C 0xA162 cuatro sprites: el cursor y tres anillos
+C 0xA164 y de la primera linea
+C 0xA170 la linea 0 es EXIT
+L 0xA180 pieza_linea  Solo las que se tienen
+C 0xA18E 0 a 4: motores
+C 0xA194 5 a 8: armas
+C 0xA198 9 a 13: bombas
+L 0xA19A pieza_clase  A que grupo pertenece esta linea
+C 0xA1A0 delante de la primera arma, "WEAPON 1"
+L 0xA1A9 pieza_rotulo_bomba  Y delante de la primera bomba, "WEAPON 2"
+L 0xA1B3 pieza_nombre  Su nombre, 13 letras
+C 0xA1D3 el valor que se guardara al elegirla
+C 0xA1E0 un motor: anillo 1
+C 0xA1EA un arma: anillo 2
+C 0xA1EE una bomba: anillo 3
+L 0xA1F4 pieza_puesta  Si es lo que lleva puesto, el anillo va en su linea
+L 0xA1FE pieza_linea_sigue  Ocho puntos mas abajo
+L 0xA212 pieza_otra  El objeto siguiente
+C 0xA219 catorce
+D 0xA21F 0xA22D pieza_valor  El valor de cada objeto dentro de su grupo. La inteligente es la 3 y la de fuego la 2
+L 0xA22D rotulo_armas  "WEAPON 1", diez letras antes
+L 0xA23F rotulo_bombas  "WEAPON 2", diez letras antes
+D 0xA251 0xA261 piezas_sprites  El cursor y los tres anillos
+F 0xA251 4
+L 0xA261 piezas_dentro  El disparo baja una linea y la bomba elige
+C 0xA264 disparo
+C 0xA26B ocho puntos
+C 0xA274 cuantas lineas hay
+C 0xA27B vuelta arriba
+L 0xA282 piezas_elige  El boton de bomba
+C 0xA28C la linea 0: EXIT
+C 0xA2A9 un motor
+C 0xA2AF un arma
+C 0xA2B3 una bomba
+L 0xA2B4 piezas_pon  Se lo pone
+C 0xA2BF el anillo de su grupo
+C 0xA2D3 al lado de la linea
+L 0xA2DF piezas_equipo  Los nombres del marcador
+L 0xA2E3 piezas_exit  A salir
+B 0xA2E9 ===== LA SALIDA =====
+L 0xA2E9 tienda_sale  Con arma de tiempo, 15 otra vez
+C 0xA2ED el disparo doble no lleva tiempo
+C 0xA2F1 15 en BCD
+L 0xA2F4 tienda_sale_ya  Devuelve la ronda como estaba
+C 0xA305 las letras de la ronda
+C 0xA308 modo 1
+C 0xA30D los cuatro bytes de la tienda, a cero
+C 0xA320 en la vuelta de jefes no hay ronda que pintar
+C 0xA325 450 vueltas hasta otro globo
+C 0xA330 mirando a la derecha
+L 0xA337 tienda_sale_jefes  Borde negro y al jefe
+D 0xA343 0xA34F texto_piezas  "PARTS SELECT"
+D 0xA34F 0xA36D texto_piezas_2  "EXIT" y "SPEED UP"
+D 0xA36D 0xA375 texto_armas  "WEAPON 1"
+D 0xA375 0xA37D texto_bombas  "WEAPON 2"
+D 0xA37D 0xA399 piezas_nombres_dir  Los nombres de los catorce objetos
+F 0xA37D w7
+D 0xA399 0xA451 piezas_nombres  Trece letras cada uno; aqui HEAVY BOMB esta bien escrito y en la tienda no
+F 0xA399 13
+D 0xA451 0xA471 tienda_paso  (dy, dx) de las 16 combinaciones de direcciones: tres puntos
+F 0xA451 2
+L 0xA471 guarda_sprites  Los 128 bytes de la ronda
+L 0xA47D devuelve_sprites  Los mismos
+B 0xA489 ===== CARTELES Y COMPRA =====
+L 0xA489 carteles  El dibujo de las doce, el color de la nave y la compra
+L 0xA491 cartel_uno  Uno
+C 0xA4A3 parpadea sobre lo que se puede comprar
+C 0xA4A6 el precio de la nave siguiente
+C 0xA4AC el boton de disparo
+C 0xA4B2 compra
+C 0xA4B9 la nave toca EXIT?
+C 0xA4BE por encima
+C 0xA4C9 por debajo
+C 0xA4D4 por la izquierda
+C 0xA4DF por la derecha
+C 0xA4E5 al menu de piezas
+L 0xA4F1 carteles_fin  Ya
+L 0xA4F2 tienda_compone  17 filas de 32 letras desde la columna de la tienda; cada fila mide 64
+L 0xA55D tienda_fila  Una fila
+L 0xA563 tienda_letra  Una letra
+L 0xA572 color_sobre_pieza  La nave cambia de color encima de una pieza que se puede pagar
+C 0xA578 x en la tienda: columna por ocho mas la x de la nave
+L 0xA58B color_pieza  Cada pieza ocupa 56 por 40 puntos
+C 0xA594 mas a la izquierda
+C 0xA5A4 mas a la derecha
+C 0xA5AD mas arriba
+C 0xA5B5 mas abajo
+C 0xA5BC agotada
+C 0xA5C4 no hay dinero
+C 0xA5C9 color 0
+C 0xA5CC tres vueltas sin color y cuatro con el
+L 0xA5E1 color_pieza_otra  Color 4 y la siguiente
+L 0xA5F6 compra  La pieza que esta debajo de la nave
+C 0xA5FC x en la tienda
+L 0xA60F compra_pieza  Una
+C 0xA613 agotada
+C 0xA61F mas a la izquierda
+C 0xA62F mas a la derecha
+C 0xA638 mas arriba
+C 0xA640 mas abajo
+C 0xA648 no hay dinero
+C 0xA650 la nave de reserva
+C 0xA653 una comprada mas: cambia la subida
+C 0xA659 una nave mas
+C 0xA65D en el marcador
+L 0xA660 compra_ya  Se tiene, se paga y sube de precio
+C 0xA66B el objeto
+C 0xA66F sonido 0x0F
+C 0xA67A el precio nuevo
+C 0xA67D en el cartel
+C 0xA680 una mas
+C 0xA686 aun se puede llevar otra
+C 0xA68B agotada
+C 0xA68F el letrero
+L 0xA692 compra_otra  La siguiente
+L 0xA6A2 reserva_pinta  Las naves del marcador
+L 0xA6AC reserva_pinta_ya  Seis como mucho
+D 0xA6C3 0xA6D1 reserva_dir_2  Las siete listas
+F 0xA6C3 w7
+D 0xA6D1 0xA6FB reserva_2  Copia de la tabla 0x5816
+F 0xA6D1 6
+L 0xA6FB cartel  El dibujo de la pieza, o SOLD OUT si esta agotada: dos filas de cinco letras
+C 0xA6FE agotada?
+C 0xA70A dos filas mas abajo del titulo, tres letras a la derecha
+L 0xA722 cartel_dibujo  Diez letras por pieza
+L 0xA735 cartel_fila  Cinco letras
+D 0xA763 0xA76D cartel_agotado  SOLD OUT
+F 0xA763 5
+D 0xA76D 0xA7E5 cartel_letras  Las doce piezas, dos filas de cinco letras
+F 0xA76D 5
+L 0xA7E5 tienda_monta  Los sprites de la ronda se guardan; letras, colores y musica de la tienda
+C 0xA7F9 la musica a 0xDA00
+C 0xA804 las letras en los tres tercios
+C 0xA81F y los colores
+C 0xA83A borde verde
+C 0xA848 letra 0x3F: hueco
+C 0xA850 ya dentro
+C 0xA861 sonido 1: la musica cargada
+L 0xA867 paga  Resta el precio al dinero del que juega
+C 0xA872 el segundo jugador
+L 0xA87D paga_ya  En BCD
+C 0xA8A3 no llegaba: no se toca
+C 0xA8AC apuntado
+L 0xA8AE paga_fin  Devuelve los registros
+L 0xA8B7 no_llega  A = 1 si no hay dinero para esta pieza
+C 0xA8C1 el segundo jugador
+L 0xA8CC no_llega_mira  De mayor a menor
+L 0xA8EB no_llega_no  No llega
+L 0xA8F0 no_llega_si  Llega
+L 0xA8F5 no_llega_fin  Devuelve los registros
+L 0xA8FD sube_precio  El precio mas la subida, en BCD
+L 0xA920 pinta_precio  El precio en su cartel, seis cifras
+C 0xA92B el precio
+C 0xA939 sin los ceros de delante
+C 0xA942 siete filas mas abajo
+L 0xA958 llega_al_tope  A = 1 si ya se lleva todo lo que se puede de esta pieza
+D 0xA96C 0xA978 pieza_tope  Una de cada; diez bombas de fuego, inteligentes o pesadas; 255 naves
+L 0xA978 subida_nave  La subida del precio de la nave, segun las que se han comprado
+L 0xA98E subida_nave_no  A partir de la cuarta no sube mas
+L 0xA991 subida_nave_pon  En su ficha
+D 0xA998 0xA9A0 subidas_nave  7500, 15000, 25000 y 50000 en BCD, el byte alto primero
+F 0xA998 2
+D 0xA9A0 0xB1A0 tienda_letras  Las 256 letras de la tienda
+F 0xA9A0 8
+D 0xB1A0 0xB360 tienda_colores  Los colores de la tienda, en tiras
+F 0xB1A0 16
+D 0xB360 0xB800 resto_tienda  Sin lector: relleno
+F 0xB360 16
+B 0xb800 ===== MUSICA: LA TIENDA =====
+D 0xb800 0xb804 musica_tienda  6 cuadros por nota y la curva de volumen de A, B y C
+F 0xb800 4
+D 0xb804 0xb8d0 listas_tienda  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xb804 34
+D 0xb8d0 0xb99c canal_a_tienda  Patrones 1 a 6 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xb8d0 34
+D 0xb99c 0xbc22 resto_a_tienda  Los patrones 7 a 25 no estan en ninguna lista: relleno
+F 0xb99c 34
+D 0xbc22 0xbcaa canal_b_tienda  Patrones 1 a 4 del canal B
+F 0xbc22 34
+D 0xbcaa 0xbeca resto_b_tienda  Los patrones 5 a 20 no estan en ninguna lista: relleno
+F 0xbcaa 34
+D 0xbeca 0xbedc ritmo_tienda  Patrones 1 a 1 del ritmo
+F 0xbeca 18
+D 0xbedc 0xc000 resto_c_tienda  Se copia a la RAM y no se toca: relleno
+F 0xbedc 16
+# --- lo que sigue lo pone tools/anota.py ---
+C 0xa000 tienda: 0 comprar, 1 elegir piezas
+C 0xa007 tienda: 0 montar, 1 dentro, 2 salir
+C 0xa015 espera: HL cuadros parado
+C 0xa01a las 12 fichas de la tienda
+C 0xa030 La nave de la tienda y las dos mitades de EXIT
+C 0xa033 sprite 0: y de la nave
+C 0xa04e sprite 0: y de la nave
+C 0xa052 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0xa057 Derecha
+C 0xa05a x
+C 0xa05f Tres puntos por vuelta
+C 0xa062 x
+C 0xa072 Tres puntos por vuelta
+C 0xa075 x
+C 0xa07d x
+C 0xa088 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0xa091 tienda_paso
+C 0xa095 lo que dice la tabla
+C 0xa096 y
+C 0xa099 y
+C 0xa09e x
+C 0xa0a1 x
+C 0xa0a4 y
+C 0xa0a9 Suelo
+C 0xa0ac y
+C 0xa0b3 y
+C 0xa0b8 Una letra cada dos vueltas en el borde
+C 0xa0bb y
+C 0xa0c0 17 filas a la pantalla
+C 0xa0c3 cuenta del paso de la tienda
+C 0xa0ca 17 filas a la pantalla
+C 0xa0d0 hacia donde mira la nave: 1, a la derecha
+C 0xa0d4 Hacia la izquierda, sin pasar de 0
+C 0xa0db 17 filas a la pantalla
+C 0xa0e9 17 filas a la pantalla
+C 0xa0ee tienda_compone: 17 filas de 32 letras desde la columna de la tienda
+C 0xa0f4 SETWRT: direccion de escritura
+C 0xa102 256 bytes
+C 0xa107 SETWRT: direccion de escritura
+C 0xa115 256 bytes
+C 0xa11a SETWRT: direccion de escritura
+C 0xa128 32 bytes
+C 0xa12e tienda: 0 montar, 1 dentro, 2 salir
+C 0xa13b calla: Silencio, guardando los registros
+C 0xa13e tienda_monta: Los sprites de la ronda se guardan
+C 0xa141 "PARTS SELECT"
+C 0xa14a LDIRVM
+C 0xa14d "EXIT" y "SPEED UP"
+C 0xa156 LDIRVM
+C 0xa159 El cursor y los tres anillos
+C 0xa15c sprite 0: y de la nave
+C 0xa166 de paso
+C 0xa16a contador del bucle
+C 0xa16d linea elegida del menu de piezas
+C 0xa172 lineas del menu de piezas
+C 0xa175 objetos que se tienen (14)
+C 0xa17c la clase de cada linea del menu de piezas
+C 0xa184 pieza_otra: El objeto siguiente
+C 0xa18b contador del bucle
+C 0xa190 A que grupo pertenece esta linea
+C 0xa196 A que grupo pertenece esta linea
+C 0xa19d contador del bucle
+C 0xa1a2 Y delante de la primera bomba, "WEAPON 2"
+C 0xa1a4 rotulo_armas: "WEAPON 1", diez letras antes
+C 0xa1a9 contador del bucle
+C 0xa1ae Su nombre, 13 letras
+C 0xa1b0 rotulo_bombas: "WEAPON 2", diez letras antes
+C 0xa1b3 contador del bucle
+C 0xa1ba Los nombres de los catorce objetos
+C 0xa1c0 DE = la entrada de la tabla
+C 0xa1c6 LDIRVM
+C 0xa1c9 contador del bucle
+C 0xa1cf El valor de cada objeto dentro de su grupo
+C 0xa1d7 motor (0 a 4)
+C 0xa1da sprite 1
+C 0xa1dd contador del bucle
+C 0xa1e2 Si es lo que lleva puesto, el anillo va en su linea
+C 0xa1e4 arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0xa1e7 sprite 2: las bombas
+C 0xa1ec Si es lo que lleva puesto, el anillo va en su linea
+C 0xa1f1 sprite 3
+C 0xa1f8 Ocho puntos mas abajo
+C 0xa1fa de paso
+C 0xa1fe de paso
+C 0xa203 de paso
+C 0xa20c lineas del menu de piezas
+C 0xa214 contador del bucle
+C 0xa21b pieza_linea: Solo las que se tienen
+C 0xa234 "WEAPON 1"
+C 0xa23a LDIRVM
+C 0xa246 "WEAPON 2"
+C 0xa24c LDIRVM
+C 0xa261 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0xa266 El boton de bomba
+C 0xa268 sprite 0: y de la nave
+C 0xa26d sprite 0: y de la nave
+C 0xa270 linea elegida del menu de piezas
+C 0xa278 El boton de bomba
+C 0xa27f sprite 0: y de la nave
+C 0xa282 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0xa287 Los nombres del marcador
+C 0xa289 linea elegida del menu de piezas
+C 0xa28d piezas_exit: A salir
+C 0xa290 el valor de cada linea del menu de piezas
+C 0xa293 linea elegida del menu de piezas
+C 0xa29b linea elegida del menu de piezas
+C 0xa2a1 la clase de cada linea del menu de piezas
+C 0xa2a5 lo que dice la tabla
+C 0xa2a6 motor (0 a 4)
+C 0xa2aa Se lo pone
+C 0xa2ac arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0xa2b1 Se lo pone
+C 0xa2b5 linea elegida del menu de piezas
+C 0xa2bb la clase de cada linea del menu de piezas
+C 0xa2c7 sprite 1
+C 0xa2cd sprite 0: y de la nave
+C 0xa2df pinta_equipo: El nombre de la bomba y del arma en el marcador
+C 0xa2e5 tienda: 0 montar, 1 dentro, 2 salir
+C 0xa2e9 arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0xa2f6 color del borde y del fondo (BDRCLR)
+C 0xa2f9 CHGCLR: pone el borde
+C 0xa2fc pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0xa302 espera: HL cuadros parado
+C 0xa30a modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xa310 tienda: 0 comprar, 1 elegir piezas
+C 0xa313 de la tienda
+C 0xa316 devuelve_sprites: Los mismos
+C 0xa319 borde_ronda: El color de la ronda para borde y fondo
+C 0xa31c 1: la vuelta final de jefes
+C 0xa328 marcador: Las dos filas de arriba
+C 0xa32b calla: Silencio, guardando los registros
+C 0xa333 hacia donde mira la nave: 1, a la derecha
+C 0xa337 calla: Silencio, guardando los registros
+C 0xa33c color del borde y del fondo (BDRCLR)
+C 0xa33f CHGCLR: pone el borde
+C 0xa471 sprite 0: y de la nave
+C 0xa474 sprites guardados al entrar en la tienda
+C 0xa47a de HL a DE, entero
+C 0xa47d sprites guardados al entrar en la tienda
+C 0xa480 sprite 0: y de la nave
+C 0xa486 de HL a DE, entero
+C 0xa48a contador del bucle
+C 0xa48d las 12 fichas de la tienda
+C 0xa491 cartel: El dibujo de la pieza, o SOLD OUT si esta agotada
+C 0xa499 contador del bucle
+C 0xa4a0 Uno
+C 0xa4a9 disparo recien pulsado
+C 0xa4af disparo recien pulsado
+C 0xa4b5 sprite 0: y de la nave
+C 0xa4c1 Ya
+C 0xa4c4 sprite 1
+C 0xa4cc Ya
+C 0xa4cf x del sprite 1
+C 0xa4d7 Ya
+C 0xa4da x del sprite 1
+C 0xa4e2 Ya
+C 0xa4e7 tienda: 0 comprar, 1 elegir piezas
+C 0xa4eb tienda: 0 montar, 1 dentro, 2 salir
+C 0xa4ee devuelve_sprites: Los mismos
+C 0xa4f2 la tienda, o el dibujo del jefe
+C 0xa4f5 bufer de la pantalla (22 filas)
+C 0xa4f9 tienda_fila: Una fila
+C 0xa4ff tienda_fila: Una fila
+C 0xa505 tienda_fila: Una fila
+C 0xa50b tienda_fila: Una fila
+C 0xa511 tienda_fila: Una fila
+C 0xa517 tienda_fila: Una fila
+C 0xa51d tienda_fila: Una fila
+C 0xa523 tienda_fila: Una fila
+C 0xa529 tienda_fila: Una fila
+C 0xa52f tienda_fila: Una fila
+C 0xa535 tienda_fila: Una fila
+C 0xa53b tienda_fila: Una fila
+C 0xa541 tienda_fila: Una fila
+C 0xa547 tienda_fila: Una fila
+C 0xa54d tienda_fila: Una fila
+C 0xa553 tienda_fila: Una fila
+C 0xa559 tienda_fila: Una fila
+C 0xa55d columna de la tienda
+C 0xa568 lo que dice la tabla
+C 0xa569 queda a la venta
+C 0xa572 columna de la tienda
+C 0xa57b x de la nave
+C 0xa584 contador del bucle
+C 0xa587 las 12 fichas de la tienda
+C 0xa58b x del objeto
+C 0xa58e x del objeto
+C 0xa597 x del objeto
+C 0xa59a x del objeto
+C 0xa5a7 sprite 0: y de la nave
+C 0xa5aa y del objeto
+C 0xa5b2 y del objeto
+C 0xa5b8 queda a la venta
+C 0xa5bf no_llega: A = 1 si no hay dinero para esta pieza
+C 0xa5d0 color al pasar por un objeto
+C 0xa5d5 Color 4 y la siguiente
+C 0xa5dd color al pasar por un objeto
+C 0xa5e3 color de la nave
+C 0xa5eb contador del bucle
+C 0xa5f2 color_pieza: Cada pieza ocupa 56 por 40 puntos
+C 0xa5f6 columna de la tienda
+C 0xa5ff x de la nave
+C 0xa608 contador del bucle
+C 0xa60b las 12 fichas de la tienda
+C 0xa60f queda a la venta
+C 0xa616 x del objeto
+C 0xa619 x del objeto
+C 0xa622 x del objeto
+C 0xa625 x del objeto
+C 0xa632 sprite 0: y de la nave
+C 0xa635 y del objeto
+C 0xa63d y del objeto
+C 0xa643 no_llega: A = 1 si no hay dinero para esta pieza
+C 0xa64b objeto
+C 0xa656 naves de reserva
+C 0xa65a naves de reserva
+C 0xa660 objeto
+C 0xa665 objetos que se tienen (14)
+C 0xa671 suena: Toca el sonido A guardando los registros
+C 0xa674 paga: Resta el precio al dinero del que juega
+C 0xa677 pinta_dinero: El dinero del que juega
+C 0xa683 llega_al_tope: A = 1 si ya se lleva todo lo que se puede de esta pieza
+C 0xa688 La siguiente
+C 0xa697 contador del bucle
+C 0xa69e compra_pieza: Una
+C 0xa6a3 naves de reserva
+C 0xa6a8 Seis como mucho
+C 0xa6b0 Las siete listas
+C 0xa6b6 DE = la entrada de la tabla
+C 0xa6be LDIRVM
+C 0xa701 de paso
+C 0xa704 donde se escribe
+C 0xa707 donde se escribe
+C 0xa713 de paso
+C 0xa718 Diez letras por pieza
+C 0xa71b SOLD OUT
+C 0xa722 contador del bucle
+C 0xa72e Las doce piezas, dos filas de cinco letras
+C 0xa7e7 color del borde y del fondo (BDRCLR)
+C 0xa7ea CHGCLR: pone el borde
+C 0xa7ed guarda_sprites: Los 128 bytes de la ronda
+C 0xa7f0 pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0xa7f6 espera: HL cuadros parado
+C 0xa7fc la musica de la ronda
+C 0xa802 de HL a DE, entero
+C 0xa80a a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0xa80d Las 256 letras de la tienda
+C 0xa813 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0xa816 Las 256 letras de la tienda
+C 0xa81c a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0xa825 colores_tiras: Colores en tiras
+C 0xa828 Los colores de la tienda, en tiras
+C 0xa82e colores_tiras: Colores en tiras
+C 0xa831 Los colores de la tienda, en tiras
+C 0xa837 colores_tiras: Colores en tiras
+C 0xa83c color del borde y del fondo (BDRCLR)
+C 0xa83f CHGCLR: pone el borde
+C 0xa84a FILVRM
+C 0xa84d marcador: Las dos filas de arriba
+C 0xa852 tienda: 0 montar, 1 dentro, 2 salir
+C 0xa858 cuenta del paso de la tienda
+C 0xa85e espera: HL cuadros parado
+C 0xa863 suena: Toca el sonido A guardando los registros
+C 0xa86f partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xa877 En BCD
+C 0xa87a dinero del jugador 1
+C 0xa87d suma en BCD
+C 0xa883 de HL a DE, entero
+C 0xa885 suma en BCD
+C 0xa888 precio
+C 0xa88c suma en BCD
+C 0xa88f suma en BCD
+C 0xa892 precio
+C 0xa896 suma en BCD
+C 0xa899 suma en BCD
+C 0xa89c precio
+C 0xa8a0 suma en BCD
+C 0xa8be partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xa8c6 De mayor a menor
+C 0xa8c9 dinero del jugador 1
+C 0xa8cf precio
+C 0xa8d2 No llega
+C 0xa8d5 Llega
+C 0xa8da precio
+C 0xa8dd No llega
+C 0xa8e0 Llega
+C 0xa8e5 precio
+C 0xa8e8 Llega
+C 0xa8ff precio
+C 0xa902 subida del precio
+C 0xa906 precio
+C 0xa909 precio
+C 0xa90c subida del precio
+C 0xa910 precio
+C 0xa913 precio
+C 0xa91a precio
+C 0xa930 cifras de los puntos 1
+C 0xa933 bcd_a_letras: Tres bytes BCD
+C 0xa936 cifras de los puntos 1
+C 0xa93c donde se escribe
+C 0xa93f donde se escribe
+C 0xa947 cifras de los puntos 1
+C 0xa94d de HL a DE, entero
+C 0xa958 contador del bucle
+C 0xa95e Una de cada
+C 0xa962 lo que dice la tabla
+C 0xa963 cuantos se llevan
+C 0xa978 naves compradas
+C 0xa97d A partir de la cuarta no sube mas
+C 0xa984 7500, 15000, 25000 y 50000 en BCD, el byte alto primero
+C 0xa991 subida del precio de la nave

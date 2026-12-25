@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fantasy Zone - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Fantasy Zone">
+  <p class="claim">A ship with wings and legs, seven worlds that wrap around and a shop. Here are <b>the seven rounds whole</b>, the 33 formations, the seven bosses and the complete game. And its secrets: <b>press STOP twenty times on the title and you go straight to the ending</b>, and <b>spend one bomb too many and they never run out</b>.</p>
+  <p class="ficha">Sega - <b>(c) 1986</b> - published by <b>Pony</b> - 128 KB <b>MegaROM</b> - <b>MSX</b> - Dump <b>048737f9...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>the ROM's own data</b> or from <b>running it</b> on an emulator of ours. Where we changed something to show it, it says so.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-ROUNDS.html">The rounds</a><a href="THE-SHOP.html">The shop</a><a href="THE-ENEMIES.html">The enemies</a><a href="THE-BOSSES.html">The bosses</a><a href="THE-ENDING.html">The ending</a><a href="THE-PICTURES.html">The pictures</a><a href="THE-SOUND.html">The sound</a><a href="THE-TEXTS.html">The texts</a><span style="opacity:.35">|</span><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The cartridge in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>839</b><span>routines and labels</span></div><div class="cifra"><b>50.8%</b><span>of the listing commented</span></div><div class="cifra"><b>18,504</b><span>bytes of code</span></div><div class="cifra"><b>112,568</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: what it is, how it is played and the complete game.</li><li><a href="THE-ROUNDS.html">The rounds</a>: all seven, drawn whole, with their bases.</li><li><a href="THE-SHOP.html">The shop</a>: the twelve parts, what they cost and what they do.</li><li><a href="THE-ENEMIES.html">The enemies</a>: all of them, and the 33 formations flying.</li><li><a href="THE-BOSSES.html">The bosses</a>: the seven, how they shoot and what they take.</li><li><a href="THE-ENDING.html">The ending</a>: round 8, the snake and who the enemy was.</li><li><a href="THE-PICTURES.html">The pictures</a>: the ship, the shots, the letters and the sprites.</li><li><a href="THE-SOUND.html">The sound</a>: 13 tunes and 14 effects.</li><li><a href="THE-TEXTS.html">The texts</a>: the story, the ending and the credits.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a>: the STOP trick, the endless bombs and the leftovers.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: the banks, the figures and the other dumps.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Sega, and the cartridge image is not distributed.</p></footer>

@@ -1,0 +1,24 @@
+# b05: graficos, mapa y bases de la ronda 2
+B 0xA000 ===== RONDA 2 =====
+D 0xA000 0xA800 letras  Las 256 letras de la ronda, de 8 en 8 bytes
+F 0xA000 8
+D 0xA800 0xaa8c colores  Sus colores en tiras: parejas (color, cuantos) hasta un cuantos 0
+F 0xA800 16
+D 0xaa8c 0xAB00 resto_1  Sin lector: relleno entre los colores y los sprites
+F 0xaa8c 16
+D 0xAB00 0xAE80 sprites  Sprites 0x60 a 0xCF: enemigos, jefe y tiros
+F 0xAB00 16
+D 0xAE80 0xB980 mapa  22 filas de 128 letras
+F 0xAE80 32
+D 0xB980 0xba60 jefe_dibujo  El jefe, 14 filas de 16 letras
+F 0xB980 16
+D 0xba60 0xBA80 resto_2  Se copia a la RAM hasta 0xBA66 con el jefe, pero no se pinta; lo demas no lo lee nadie
+F 0xba60 16
+D 0xBA80 0xBAB0 bases  Seis bases: a caballo de la costura, columna, otra columna, y, vida, donde esta en el mapa (2) y letra que la borra
+F 0xBA80 8
+D 0xBAB0 0xBAC0 resto_3  Sin lector: relleno
+D 0xBAC0 0xBDE0 presentacion_2  El texto de la presentacion, filas 24 a 48
+F 0xBAC0 32
+D 0xBDE0 0xC000 tienda_2  La tienda, de la fila 8 y media a la 16
+F 0xBDE0 32
+# --- lo que sigue lo pone tools/anota.py ---

@@ -1,0 +1,54 @@
+# b06: graficos, mapa y bases de la ronda 3
+B 0xA000 ===== RONDA 3 =====
+D 0xA000 0xA800 letras  Las 256 letras de la ronda, de 8 en 8 bytes
+F 0xA000 8
+D 0xA800 0xaa4e colores  Sus colores en tiras: parejas (color, cuantos) hasta un cuantos 0
+F 0xA800 16
+D 0xaa4e 0xAB00 resto_1  Sin lector: relleno entre los colores y los sprites
+F 0xaa4e 16
+D 0xAB00 0xAE80 sprites  Sprites 0x60 a 0xCF: enemigos, jefe y tiros
+F 0xAB00 16
+D 0xAE80 0xB980 mapa  22 filas de 128 letras
+F 0xAE80 32
+D 0xB980 0xb9d0 jefe_dibujo  El jefe, 10 filas de 8 letras
+F 0xB980 8
+D 0xb9d0 0xBA80 resto_2  Se copia a la RAM hasta 0xBA66 con el jefe, pero no se pinta; lo demas no lo lee nadie
+F 0xb9d0 16
+D 0xBA80 0xBAB0 bases  Seis bases: a caballo de la costura, columna, otra columna, y, vida, donde esta en el mapa (2) y letra que la borra
+F 0xBA80 8
+B 0xBAB0 ===== SONIDOS COMUNES (0xD000 en la RAM) =====
+D 0xbab0 0xbae4 curva_0  Curva de volumen 0: un byte que no se lee, un volumen por cuadro y 0
+D 0xbae4 0xbbdd curva_1  Curva de volumen 1: un byte que no se lee, un volumen por cuadro y 0
+D 0xbbdd 0xbbe7 curva_2  Curva de volumen 2: un byte que no se lee, un volumen por cuadro y 0
+D 0xbbe7 0xbcb5 curva_3  Curva de volumen 3: un byte que no se lee, un volumen por cuadro y 0
+D 0xbcb5 0xbccf curva_4  Curva de volumen 4: un byte que no se lee, un volumen por cuadro y 0
+D 0xbccf 0xbcdc efecto_0  Sonido 0x09, disparo doble y siete tiros: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbccf 3
+D 0xbcdc 0xbd19 efecto_1  Sonido 0x0a, bomba: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbcdc 3
+D 0xbd19 0xbd32 efecto_2  Sonido 0x0b, moneda: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd19 3
+D 0xbd32 0xbd45 efecto_3  Sonido 0x0c, golpe: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd32 3
+D 0xbd45 0xbd67 efecto_4  Sonido 0x0d, base destruida: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd45 3
+D 0xbd67 0xbd83 efecto_5  Sonido 0x0e, laser: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd67 3
+D 0xbd83 0xbd8a efecto_6  Sonido 0x0f, compra: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd83 3
+D 0xbd8a 0xbd94 efecto_7  Sonido 0x10, tiros del jefe 3: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd8a 3
+D 0xbd94 0xbe25 efecto_8  Sonido 0x11, tiros de los jefes 1 y 7: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbd94 3
+D 0xbe25 0xbe3e efecto_9  Sonido 0x12, tiros de los jefes 2 y 5: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbe25 3
+D 0xbe3e 0xbe63 efecto_10  Sonido 0x13, enemigo derribado: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbe3e 3
+D 0xbe63 0xbe7f efecto_11  Sonido 0x14, disparo ancho: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbe63 3
+D 0xbe7f 0xbeda efecto_12  Sonido 0x15, nadie lo pide: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbe7f 3
+D 0xbeda 0xbf83 efecto_13  Sonido 0x16, la nave estalla: periodo grueso, fino y volumen por cuadro, hasta 0xFF
+F 0xbeda 3
+D 0xBF83 0xC000 resto_3  Sin lector: relleno, igual que el final del banco 8
+# --- lo que sigue lo pone tools/anota.py ---

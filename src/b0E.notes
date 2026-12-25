@@ -1,0 +1,70 @@
+# b0E: la musica de las rondas 1 a 4
+B 0xa000 ===== MUSICA: RONDA 1 =====
+D 0xa000 0xa004 musica_r1  6 cuadros por nota y la curva de volumen de A, B y C
+F 0xa000 4
+D 0xa004 0xa0d0 listas_r1  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xa004 34
+D 0xa0d0 0xa334 canal_a_r1  Patrones 1 a 18 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xa0d0 34
+D 0xa334 0xa422 resto_a_r1  Los patrones 19 a 25 no estan en ninguna lista: relleno
+F 0xa334 34
+D 0xa422 0xa554 canal_b_r1  Patrones 1 a 9 del canal B
+F 0xa422 34
+D 0xa554 0xa6ca resto_b_r1  Los patrones 10 a 20 no estan en ninguna lista: relleno
+F 0xa554 34
+D 0xa6ca 0xa712 ritmo_r1  Patrones 1 a 4 del ritmo
+F 0xa6ca 18
+D 0xa712 0xa800 resto_c_r1  Se copia a la RAM y no se toca: relleno
+F 0xa712 16
+B 0xa800 ===== MUSICA: RONDA 2 =====
+D 0xa800 0xa804 musica_r2  6 cuadros por nota y la curva de volumen de A, B y C
+F 0xa800 4
+D 0xa804 0xa8d0 listas_r2  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xa804 34
+D 0xa8d0 0xaa8a canal_a_r2  Patrones 1 a 13 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xa8d0 34
+D 0xaa8a 0xac22 resto_a_r2  Los patrones 14 a 25 no estan en ninguna lista: relleno
+F 0xaa8a 34
+D 0xac22 0xad32 canal_b_r2  Patrones 1 a 8 del canal B
+F 0xac22 34
+D 0xad32 0xaeca resto_b_r2  Los patrones 9 a 20 no estan en ninguna lista: relleno
+F 0xad32 34
+D 0xaeca 0xaf12 ritmo_r2  Patrones 1 a 4 del ritmo
+F 0xaeca 18
+D 0xaf12 0xb000 resto_c_r2  Se copia a la RAM y no se toca: relleno
+F 0xaf12 16
+B 0xb000 ===== MUSICA: RONDA 3 =====
+D 0xb000 0xb004 musica_r3  6 cuadros por nota y la curva de volumen de A, B y C
+F 0xb000 4
+D 0xb004 0xb0d0 listas_r3  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xb004 34
+D 0xb0d0 0xb2ce canal_a_r3  Patrones 1 a 15 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xb0d0 34
+D 0xb2ce 0xb422 resto_a_r3  Los patrones 16 a 25 no estan en ninguna lista: relleno
+F 0xb2ce 34
+D 0xb422 0xb554 canal_b_r3  Patrones 1 a 9 del canal B
+F 0xb422 34
+D 0xb554 0xb6ca resto_b_r3  Los patrones 10 a 20 no estan en ninguna lista: relleno
+F 0xb554 34
+D 0xb6ca 0xb712 ritmo_r3  Patrones 1 a 4 del ritmo
+F 0xb6ca 18
+D 0xb712 0xb800 resto_c_r3  Se copia a la RAM y no se toca: relleno
+F 0xb712 16
+B 0xb800 ===== MUSICA: RONDA 4 =====
+D 0xb800 0xb804 musica_r4  6 cuadros por nota y la curva de volumen de A, B y C
+F 0xb800 4
+D 0xb804 0xb8d0 listas_r4  Listas de patrones de 34 en 34: A, su vuelta, B, su vuelta, C y su vuelta. Un byte que no se lee, los patrones y 0xFE (vuelve) o 0xFF (acaba)
+F 0xb804 34
+D 0xb8d0 0xbb34 canal_a_r4  Patrones 1 a 18 del canal A: un byte que no se lee, 16 notas (periodo fino y grueso; 6, sigue) y 7
+F 0xb8d0 34
+D 0xbb34 0xbc22 resto_a_r4  Los patrones 19 a 25 no estan en ninguna lista: relleno
+F 0xbb34 34
+D 0xbc22 0xbe20 canal_b_r4  Patrones 1 a 15 del canal B
+F 0xbc22 34
+D 0xbe20 0xbeca resto_b_r4  Los patrones 16 a 20 no estan en ninguna lista: relleno
+F 0xbe20 34
+D 0xbeca 0xbedc ritmo_r4  Patrones 1 a 1 del ritmo
+F 0xbeca 18
+D 0xbedc 0xc000 resto_c_r4  Se copia a la RAM y no se toca: relleno
+F 0xbedc 16
+# --- lo que sigue lo pone tools/anota.py ---

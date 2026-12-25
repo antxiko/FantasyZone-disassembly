@@ -1,0 +1,4363 @@
+# b00: bancos 0 a 3 seguidos, 0x4000-0xBFFF
+B 0x4000 ===== CABECERA Y ARRANQUE =====
+D 0x4000 0x4010 cabecera  "AB" e INIT = 0x402A; los demas punteros, a cero
+L 0x4010 ranura_del_cartucho  La ranura de la pagina 1, con la secundaria si la hay
+C 0x4013 los bits 2 y 3, la ranura primaria de la pagina 1
+C 0x401E si la ranura esta expandida (bit 7)
+C 0x401F no lo esta: ya vale
+C 0x4025 SLTTBL: la secundaria que hay puesta
+C 0x4026 la de la pagina 1
+L 0x402A arranque  El cartucho entra aqui y no vuelve
+C 0x402B modo 1: interrupcion en 0x38
+C 0x402D la pila, debajo de las variables de la BIOS
+C 0x4033 H = 0x80: la pagina 2
+C 0x4035 el cartucho tambien en 0x8000-0xBFFF
+C 0x4044 a cero desde 0xE200 hasta 0xF04F
+C 0x4048 banco 0 en 0x4000
+C 0x404D banco 1 en 0x6000
+C 0x4052 banco 2 en 0x8000
+C 0x4057 banco 3 en 0xA000; solo esta ventana cambia despues
+C 0x405D record: 20.000 no, cero; lo escribe a cero otra vez
+C 0x4060 A = 1
+C 0x4071 las cinco direcciones de SCREEN 2
+C 0x4076 sprites de 16x16
+C 0x407A borde negro
+C 0x408F letra 0: hueco
+C 0x409A los sprites, a y = 0
+C 0x40A0 0xC3, un `jp`: la interrupcion pasa primero por aqui
+D 0x40AD 0x40B7 direcciones_screen2  Las que se copian en 0xF3C7: nombres 0x1800, colores 0x2000, patrones 0x0000, atributos 0x1B00 y dibujos de sprite 0x3800
+F 0x40AD w5
+B 0x40B7 ===== LA INTERRUPCION =====
+L 0x40B7 interrupcion  Musica, teclado y mando; tambien mueve los disparos, a 60 veces por segundo
+C 0x40BA en pausa, el sonido callado
+C 0x40C0 volumen del canal A
+C 0x40C7 volumen del canal B
+C 0x40CE volumen del canal C
+L 0x40D7 int_musica  Un cuadro de musica y efectos
+L 0x40DA int_teclado  Junta GRAPH, la barra y las flechas en un byte con el orden del mando
+C 0x40DA fila 6
+C 0x40DF GRAPH: la bomba
+C 0x40E3 fila 8: las flechas y la barra
+C 0x40E8 fuera SUPR, INS y HOME
+C 0x40EC a la derecha uno: la barra queda en el acarreo y GRAPH abajo
+C 0x40EE derecha, abajo, arriba e izquierda
+C 0x40F1 la izquierda, al bit 6
+C 0x40F9 la barra y GRAPH
+C 0x4100 a 1, lo pulsado
+C 0x4103 con el teclado quieto se mira el mando
+C 0x4105 el mando del puerto 1
+C 0x410C registro 14: el mando
+L 0x4114 int_botones  Anade STOP y se queda con lo recien pulsado
+C 0x4115 fila 7
+C 0x411A STOP, al bit 6
+C 0x4121 lo de antes en A, lo de ahora en la memoria
+C 0x4126 de los botones y STOP
+C 0x4129 lo que ya estaba pulsado no cuenta; las direcciones pasan tal cual
+C 0x4131 sin partida, STOP no es la pausa
+C 0x4136 STOP
+C 0x413C se atiende en el bucle principal
+L 0x4141 int_portada  Sin partida: el disparo corta la presentacion y STOP cuenta para el truco
+C 0x4144 el boton de disparo
+C 0x4148 solo con la presentacion en marcha
+C 0x4150 a la portada
+C 0x415C todas las variables de la portada, a cero
+L 0x4164 int_truco  STOP veinte veces en la portada: se entra directamente en la ronda 8
+C 0x416F la vigesima
+C 0x4174 truco puesto
+L 0x4178 int_disparos  En partida: disparos, y se apunta el boton para la tienda
+C 0x4183 el boton de disparo
+B 0x418C ===== EL BUCLE PRINCIPAL =====
+L 0x418C bucle  Una vuelta: esperar la interrupcion, volcar los sprites y hacer lo del modo en que se esta
+C 0x4191 no se ha pulsado STOP
+L 0x4197 pausa  Hasta otro STOP
+L 0x41A3 vuelca_sprites  La tabla de sprites sale en dos trozos que empiezan cada vez en un sitio, para que los que se tapan parpadeen por turno
+C 0x41B6 ocho repartos
+C 0x41BC cuantos bytes del primer trozo
+C 0x41CD de donde
+L 0x41D2 vuelca_1  Primer trozo
+C 0x41DE el segundo trozo: donde va en la VRAM
+C 0x41F6 cuantos bytes
+C 0x4207 de donde
+L 0x420C vuelca_2  Segundo trozo
+C 0x4213 el reparto siguiente
+C 0x4217 modo 1: la ronda
+C 0x421B modo 2: la tienda
+C 0x421F modo 3: la ronda 8
+C 0x4224 modo 4: fin de ronda
+C 0x422C modo 0: portada o entrada en la ronda
+L 0x4232 modo_ronda  Un paso de la ronda
+L 0x424A modo_jefe  Con el jefe: la cortina primero y la pelea despues
+L 0x4267 modo_cortina  Un anillo de la cortina
+L 0x426D modo_tienda  El banco 0x0C lleva la tienda
+C 0x427A se ha salido
+L 0x4286 sale_tienda  De vuelta a la ronda: su musica
+L 0x429A sale_tienda_final  La tienda de antes de la vuelta de jefes: la musica la pone el jefe
+L 0x42A5 modo_ronda8  El banco 0x0D lleva la ronda 8 y el final
+C 0x42AD con la culebra 9 ya es el final: sin nave
+L 0x42B7 ronda8_paso  Un paso de la ronda 8
+L 0x42BD modo_fin  Se acaba la ronda o se pierde una nave
+L 0x42C5 bucle_otra  Otra vuelta
+D 0x42C8 0x42D0 reparto_1_largo  Bytes del primer trozo en los ocho repartos
+D 0x42D0 0x42E0 reparto_1_de  De donde sale el primer trozo
+F 0x42D0 w4
+D 0x42E0 0x42F0 reparto_2_a  A donde va el segundo trozo en la VRAM
+F 0x42E0 w4
+D 0x42F0 0x42F8 reparto_2_largo  Bytes del segundo trozo
+D 0x42F8 0x4308 reparto_2_de  De donde sale el segundo trozo
+F 0x42F8 w4
+B 0x4308 ===== UTILIDADES =====
+L 0x4308 espera  HL cuadros parado
+L 0x4309 espera_otro  Un cuadro
+C 0x430B HL = 0?
+L 0x4311 a_vram_2k  2048 bytes de HL a la VRAM DE
+L 0x4318 pantalla_limpia  Borde negro, letras a 0 y sprites fuera
+C 0x4330 y = 0xC0: por debajo de la pantalla
+L 0x433A quita_sprite  La copia de la RAM tambien
+C 0x4340 los 32
+L 0x4343 graficos_portada  Letras y colores de la portada en los tres tercios
+C 0x434C tercio de en medio
+C 0x4355 tercio de abajo
+C 0x435E banco 8: los colores
+C 0x4366 tercio de arriba
+C 0x437E otra vez el banco de casa
+L 0x4384 colores_tiras  Colores en tiras: DE apunta a parejas (color, cuantos) y HL a la VRAM; un cuantos 0 acaba
+C 0x438A acabado
+C 0x4396 lo siguiente va detras
+L 0x439B direccion_a_la_nave  De (H = y, L = x) a la nave: direccion de 0 a 15
+C 0x439D D = y, E = x
+C 0x43A1 distancia en y
+C 0x43A2 C bit 0: la nave esta mas arriba
+C 0x43A9 en positivo
+C 0x43B3 distancia en x
+C 0x43BB en positivo
+L 0x43AB dir_x  La distancia en y, de 16 en 16, elige la fila
+L 0x43BD dir_tabla  La distancia en x, de 16 en 16, elige la columna
+C 0x43CB el angulo dentro del cuadrante, de 0 a 4
+C 0x43CE el cuadrante, por dos
+C 0x43DE la vuelta es el `ret` de 0x43E3
+C 0x43E2 a la rutina del cuadrante
+L 0x43E3 dir_ret  La vuelta de las cuatro
+D 0x43E4 0x43EC dir_cuadrantes  Las cuatro rutinas de cuadrante
+F 0x43E4 w4
+L 0x43EC dir_q0  8 menos el angulo
+L 0x43F1 dir_q1  8 mas el angulo
+L 0x43F4 dir_q2  El angulo tal cual
+L 0x43F5 dir_q3  16 menos el angulo; el 0 se queda en 0
+D 0x43FC 0x44FC angulos  16 filas (distancia en y) por 16 columnas (distancia en x): angulo de 0 a 4
+F 0x43FC 16
+L 0x44FC graficos_ronda_tienda  Las letras de la ronda al volver de la tienda; deja puesto el banco 0x0C
+C 0x4507 el banco de la ronda
+C 0x4513 tercio de en medio
+C 0x451C tercio de abajo
+C 0x4540 el banco de la tienda, que es quien ha llamado
+D 0x4546 0x454E banco_ronda  El banco de los graficos de cada ronda
+L 0x454E sprites_comunes  Los dibujos de sprite que valen para todas las rondas
+C 0x4550 los cinco primeros, a cero: son los de la nave, que se escriben sobre la marcha
+C 0x4559 dibujos 0x14 a 0x5B
+C 0x4565 dibujos 0xEC a 0xFF: el estallido y los trozos de la nave
+B 0x4572 ===== LA CORTINA DEL JEFE =====
+L 0x4572 cortina  Un anillo cada tres cuadros: primero se borra la ronda de fuera adentro y despues crece el color del jefe de dentro afuera
+C 0x4579 uno de cada tres
+C 0x4586 callado
+C 0x4594 sin bombas, disparos, enemigos ni balas
+C 0x459C borde negro
+C 0x45A4 primera fila
+C 0x45AA ultima fila
+C 0x45B0 primera columna
+C 0x45B6 ultima columna
+C 0x45BC fase 1
+L 0x45C1 cortina_cierra  Fase 1: un anillo de letras 0
+C 0x45CE el anillo mide 30 menos dos por vuelta
+C 0x45DF fila siguiente, columna siguiente
+C 0x45F7 fila anterior, columna siguiente
+C 0x4606 a lo alto, 24 menos dos por vuelta
+L 0x460D cortina_cierra_izq  La columna izquierda, letra a letra
+C 0x4622 la siguiente, una mas adentro
+L 0x4630 cortina_cierra_der  La columna derecha
+C 0x4645 la siguiente, una mas adentro
+C 0x4653 doce anillos
+C 0x4656 fase 2
+L 0x465C cortina_abre  Fase 2: prepara el centro
+C 0x465E fase 3: ya preparado
+C 0x4683 la letra lisa del fondo del jefe
+C 0x468B fase 3
+L 0x4690 cortina_abre_anillo  Fase 3: un anillo del color del jefe
+C 0x4697 mide 8 mas dos por vuelta
+C 0x46A8 una fila mas arriba y una columna antes
+C 0x46C1 una fila mas abajo y una columna antes
+C 0x46CF a lo alto, 2 mas dos por vuelta
+L 0x46D5 cortina_abre_izq  La columna izquierda
+L 0x46F9 cortina_abre_der  La columna derecha
+C 0x471D doce anillos
+C 0x472B fase y contadores, a cero
+C 0x4737 el borde, del color del jefe
+C 0x4741 banco de la ronda
+C 0x4746 el dibujo del jefe
+C 0x474F a 0xCB00
+C 0x4751 la ronda 0 deja A = 4 y pone el banco 7; de ese banco no se lee nada antes de volver a cambiarlo
+C 0x4756 medio segundo
+C 0x475E la pelea puede empezar
+C 0x4761 musica 5: el jefe
+D 0x4767 0x476F letra_jefe  La letra lisa del fondo del jefe en cada ronda
+D 0x476F 0x4777 borde_jefe  El color del borde con el jefe
+B 0x4777 ===== LA MUSICA =====
+L 0x4777 musica_prepara  Todo callado y sin efecto
+L 0x478E musica_cuadro  Un cuadro: el efecto, las notas y las marcas de final
+C 0x4793 sin efecto, el ruido del ritmo en C
+C 0x4796 con efecto, C es tono
+C 0x479F parada
+C 0x47A5 lo que viene en la lista de patrones
+C 0x47AA 0xFF: se acaba
+C 0x47AF 0xFE: vuelve
+C 0x47B9 no se ha acabado
+C 0x47BF tras un 0xFF, silencio
+L 0x47C3 mezcla_ritmo  Registro 7: tonos A y B, y ruido en C
+L 0x47CA mezcla_efecto  Registro 7: tonos A, B y C
+L 0x47D1 marca_acaba  Este es el ultimo patron
+L 0x47D7 marca_vuelve  Tras este patron, desde el principio
+L 0x47DD musica_nota  Cada tantos cuadros, nota nueva; los demas, solo el volumen
+C 0x47E8 toca nota nueva
+L 0x47ED nota_nueva  Las tres voces
+C 0x47FF y el primer volumen
+L 0x4802 voz_a  Nota del canal A: 6 sigue la que habia, 7 se acaba el patron
+C 0x4812 registro 0: periodo, parte fina
+C 0x481F registro 1: parte gruesa
+L 0x4827 voz_a_patron  Patron siguiente, vuelta al principio o final
+C 0x4830 es el final
+L 0x4838 voz_a_final  La musica se ha acabado
+L 0x483E voz_a_sigue  Patron siguiente
+L 0x4844 volumen_a  Que curva de volumen lleva esta musica en el canal A
+C 0x4847 la de la ronda
+C 0x484B la 3
+C 0x484F la 5
+L 0x4864 volumen_a_7  La 7
+L 0x4867 volumen_a_curva  0 a 4: una de las cinco curvas
+L 0x4892 voz_b  Nota del canal B
+C 0x48A2 registro 2: parte fina
+C 0x48AF registro 3: parte gruesa
+L 0x48BD volumen_b  La curva del canal B
+L 0x490B voz_c  Ritmo en el canal C: cada valor que no es 6 ni 7 es un golpe de ruido
+C 0x490F sin ritmo
+C 0x491F registro 6: el ruido, siempre el mas grave
+L 0x4926 volumen_c  La curva del canal C
+L 0x4974 voz_c_patron  Patron siguiente
+L 0x497A musica_vuelve  La parte que se repite es el sonido siguiente (2, 4, 6 u 8)
+L 0x4985 calla  Silencio, guardando los registros
+L 0x4997 calla_ya  Los tres volumenes a 0 y las curvas acabadas
+C 0x49A0 volumen 0
+C 0x49B6 y no sigue
+D 0x49C8 0x49CA curva_vacia  Una curva de volumen acabada
+L 0x49CA volumenes_a_cero  Tambien deja abiertos los tres tonos y el ruido de C
+L 0x49E6 patron_a  El patron siguiente del canal A
+C 0x49EE desde 1
+C 0x49FB a la rutina que pone la direccion
+D 0x49FC 0x4A5C patrones_a  48 rutinas, una por patron del canal A
+F 0x49FC w8
+C 0x4A5C 25 patrones de la musica de la ronda, de 34 en 34 bytes
+C 0x4AF2 desde aqui, los de las musicas 3, 5 y 7
+C 0x4B6C de aqui al ultimo
+L 0x4B6F patron_a_pon  Por ahi sigue el canal A
+L 0x4B73 patron_b  El patron siguiente del canal B
+C 0x4B7B desde 1
+D 0x4B89 0x4BD3 patrones_b  37 rutinas, una por patron del canal B
+F 0x4B89 w8
+C 0x4BD3 20 patrones de la musica de la ronda
+C 0x4C44 desde aqui, los de las musicas 3, 5 y 7
+L 0x4C99 patron_b_pon  Por ahi sigue el canal B
+L 0x4C9D patron_c  El patron siguiente del ritmo
+C 0x4CA5 desde 1
+D 0x4CB3 0x4CC5 patrones_c  9 rutinas, una por patron del ritmo
+F 0x4CB3 w9
+C 0x4CC5 5 patrones de la musica de la ronda, de 18 en 18 bytes
+C 0x4CDE desde aqui, los de las musicas 3, 5 y 7
+L 0x4CF0 patron_c_pon  Por ahi sigue el ritmo
+L 0x4CF4 volumenes  El paso siguiente de las tres curvas; un 0 las para
+C 0x4CFC canal A
+L 0x4D07 volumenes_b  Canal B
+L 0x4D1A volumenes_c  Canal C, si no lo tiene un efecto
+C 0x4D2A lo tiene un efecto
+C 0x4D2D registro 10
+L 0x4D2F psg  Registro A del PSG = E
+C 0x4D34 el valor
+L 0x4D39 suena  Toca el sonido A guardando los registros: 0 silencio, 1 a 8 musica, 9 a 0x16 efecto
+L 0x4D4B suena_ya  Apunta la musica y reparte
+C 0x4D4D los efectos no cambian la musica apuntada
+L 0x4D52 suena_reparte  Que se pide
+C 0x4D54 0: silencio
+C 0x4D59 1: la de la ronda, la tienda o el final, la que este en 0xDA00
+C 0x4D5E 2: su vuelta
+C 0x4D63 3: jefe destruido
+C 0x4D68 4: su vuelta
+C 0x4D6D 5: el jefe
+C 0x4D72 6: su vuelta
+C 0x4D77 7: GAME OVER
+C 0x4D7C 8: su vuelta
+C 0x4D7F 9 a 0x16: los catorce efectos
+L 0x4DC6 suena_1  La musica cargada en 0xDA00
+C 0x4DC9 cuadros por nota
+C 0x4DCC la lista del canal A
+C 0x4DD2 la lista del canal B
+C 0x4DD8 la lista del ritmo
+L 0x4DE1 suena_2  La vuelta de la 1: las tres listas de despues del 0xFE
+L 0x4DF3 suena_3  Jefe destruido
+L 0x4E0E suena_4  La vuelta de la 3, que acaba en 0xFF y nunca la pide
+L 0x4E20 suena_5  El jefe
+L 0x4E3B suena_6  La vuelta de la 5
+L 0x4E4D suena_7  GAME OVER
+L 0x4E68 suena_8  La vuelta de la 7, que acaba en 0xFF y nunca la pide
+L 0x4E7A lista_a  Lista de patrones del canal A
+L 0x4E80 lista_b  Lista de patrones del canal B
+L 0x4E86 lista_c  Lista del ritmo
+L 0x4E91 musica_arranca  La primera nota sale en el cuadro siguiente
+C 0x4E98 0: que suene
+L 0x4E9E efecto_0  9: disparo doble
+L 0x4EA2 efecto_1  0x0A: bomba
+L 0x4EA6 efecto_2  0x0B: moneda
+L 0x4EAA efecto_3  0x0C: golpe a una base
+L 0x4EAE efecto_4  0x0D: base destruida
+L 0x4EB2 efecto_5  0x0E: laser
+L 0x4EB6 efecto_6  0x0F: compra
+L 0x4EBA efecto_7  0x10: tiros del jefe 3
+L 0x4EBE efecto_8  0x11: tiros del jefe 7
+L 0x4EC2 efecto_9  0x12: tiros de los jefes 2 y 5
+L 0x4EC6 efecto_10  0x13: enemigo derribado
+L 0x4ECA efecto_11  0x14: disparo ancho
+L 0x4ECE efecto_12  0x15
+L 0x4ED2 efecto_13  0x16: la nave estalla
+L 0x4ED6 efecto_pide  Apunta el efecto; empieza en el cuadro siguiente
+L 0x4EE4 efecto_cuadro  Tres bytes por cuadro para el canal C: periodo grueso, periodo fino y volumen; 0xFF acaba
+C 0x4EE9 no hay
+C 0x4EEC empieza ahora
+C 0x4EF8 se acaba
+C 0x4EFC registro 5
+C 0x4F05 registro 4
+C 0x4F0E registro 10
+C 0x4F13 el cuadro siguiente
+L 0x4F1E efecto_empieza  La direccion de cada efecto
+L 0x4F5F efecto_dir_0  Efecto 0
+L 0x4FA3 efecto_pon  Por ahi empieza
+L 0x4FA7 efecto_acaba  El canal C vuelve al ritmo
+B 0x4FB5 ===== LA PORTADA Y LA ENTRADA EN CADA RONDA =====
+L 0x4FB5 portada_o_ronda  Modo 0: con partida, monta la ronda; sin ella, la portada o la presentacion
+C 0x4FB9 hay partida
+C 0x4FC0 toca la presentacion
+C 0x4FC7 la portada ya esta preparada
+C 0x4FD2 los sonidos comunes, a la RAM
+C 0x4FE9 el texto de la presentacion empieza con una pantalla vacia
+C 0x4FF0 banco 4: el principio del texto
+C 0x5000 banco 5: el resto
+L 0x5010 portada_monta  Una vez: la pantalla y la moneda que hace de cursor
+C 0x5024 la pantalla solo se pinta la primera vez
+C 0x502B la portada, 24 filas
+C 0x5037 los puntos y el record
+C 0x503A letra 0x1B, el 0: el cero fijo que va detras de los puntos
+C 0x5042 el del record
+C 0x504A el del segundo jugador
+C 0x5052 la moneda del cursor
+L 0x505D portada_elige  Lo que se eligio, o moverse entre las dos lineas
+C 0x5062 nadie toco nada: la presentacion
+C 0x5067 y = 0x7B: un jugador
+C 0x506C y = 0x8B: dos jugadores
+C 0x5072 arriba y abajo
+C 0x5078 lo que se mueve
+C 0x5082 primera linea
+L 0x508A portada_tope  Segunda linea
+L 0x5090 portada_cursor  La moneda, en su linea
+C 0x5099 el boton de disparo
+C 0x509D sin tocar nada
+C 0x50A4 667 vueltas
+C 0x50B8 presentacion en marcha: el disparo la corta
+L 0x50BE portada_boton  Se empieza con la linea en que esta la moneda
+L 0x50CD a_presentacion  Un segundo y la presentacion
+C 0x50E8 empieza por el principio
+L 0x50ED un_jugador  Partida de uno
+L 0x50F4 dos_jugadores  Partida de dos: empieza el primero
+L 0x50F9 partida_nueva  Puntos, dinero, bases y objetos, de nuevo
+C 0x5104 puntos y dinero de los dos
+C 0x5112 las variables de los dos jugadores
+C 0x5114 dos naves de reserva para cada uno
+C 0x5120 la tienda del jugador 1
+C 0x5127 la del jugador 2
+C 0x5133 los objetos del principio: alas pequenias, disparo doble y bomba sencilla
+L 0x5144 parpadea_linea  La linea elegida parpadea 16 veces, 6 cuadros cada una
+C 0x514A una vez si y otra no
+C 0x5155 un jugador
+L 0x515D parpadea_donde  La fila de cada linea
+L 0x516B parpadea_pinta  Nueve letras
+C 0x5181 dos segundos
+L 0x5187 ronda_monta  Prepara la ronda: variables, letrero, graficos, bases y musica
+C 0x5194 borde negro
+C 0x519E se ha perdido una nave: las bases destruidas siguen destruidas
+C 0x51A1 bases y todo lo demas, a cero
+L 0x51C0 ronda_repite  Tras perder una nave: se pierden motor, armas y bombas compradas
+C 0x51C3 las bases no se tocan
+L 0x51DF ronda_truco  Con el truco de STOP se va a la ronda 8
+L 0x51EA ronda_letrero  "PLAYER n START"
+C 0x51FB no hay partida
+C 0x5215 cincuenta cuadros
+L 0x520C ronda_letrero_2  Quien juega
+L 0x521E ronda_graficos  La tienda, los graficos, el mapa y las bases
+C 0x522D la vuelta de jefes no pinta el marcador ni pone la musica de la ronda
+C 0x5236 la musica de la ronda, a 0xDA00
+L 0x5239 ronda_empieza  Modo 1, nave en juego y mirando a la derecha
+C 0x524F en la vuelta de jefes, el jefe desde el principio
+L 0x5257 ronda_musica  La musica de la ronda
+L 0x5262 ronda_bases  Borra del mapa las bases ya destruidas
+C 0x5272 las demas rondas empiezan ya
+C 0x5275 ronda 8: modo 3
+C 0x527F culebra 0
+C 0x5287 con el truco, la ultima
+L 0x5289 ronda8_banco  Deja puesto el banco 0x0D
+L 0x5293 vuelta_de_jefes  Antes del primer jefe de la vuelta final, a la tienda
+C 0x5297 solo antes del primero
+C 0x529A modo 2: la tienda
+L 0x52A5 sonidos_a_ram  Bancos 6 y 7: efectos, curvas de volumen y las musicas 3, 5 y 7
+C 0x52B0 1235 bytes
+C 0x52C0 1184 bytes
+L 0x52CB pierde_todo  Motor, arma y bomba, los del principio, y las doce piezas otra vez a la venta
+C 0x52DC doce fichas
+L 0x52E5 repone_tienda  Se repone, y no se lleva ninguna
+C 0x52F1 los objetos del principio
+D 0x52FD 0x530B objetos_inicio  Lo que se tiene al empezar: 0 alas pequenias, 5 disparo doble, 9 bomba sencilla
+F 0x52FD 14
+L 0x530B borra_destruidas  Las bases que ya cayeron no vuelven tras perder una nave
+C 0x530E la ronda 8 no tiene bases
+C 0x5314 la vuelta de jefes tampoco
+C 0x531B solo si se ha perdido una nave
+L 0x5328 borra_destruidas_otra  Seis bases
+L 0x5332 borra_destruidas_sigue  La siguiente
+L 0x5342 borra_base  Tapa la base con la letra del cielo (0x2F) o del suelo (0x31)
+C 0x534D alto
+C 0x534F ancho
+C 0x5350 donde empieza en el mapa
+L 0x5356 borra_base_fila  Una fila
+L 0x5358 borra_base_letra  Una letra
+C 0x5361 el mapa tiene 128 columnas
+D 0x5369 0x5377 tamano_base  Alto y ancho en letras de las bases de cada ronda
+F 0x5369 2
+L 0x5377 musica_de_ronda  2 KB del banco 0x0E o 0x0F a 0xDA00
+C 0x5381 el banco
+C 0x5393 donde empieza
+C 0x53A6 deja puesto el banco de la ronda
+D 0x53AB 0x53BB musica_donde  Donde empieza la musica de cada ronda en su banco
+F 0x53AB w4
+D 0x53BB 0x53C3 musica_banco  En que banco esta
+B 0x53C3 ===== LA PRESENTACION =====
+L 0x53C3 presentacion  El texto sube una fila cada 30 vueltas
+C 0x53C7 ya esta en marcha
+C 0x53CA desde la pantalla vacia
+L 0x53D0 presentacion_pinta  24 filas desde donde va
+C 0x53E3 treinta vueltas
+C 0x53F7 73 filas
+C 0x53FF una fila mas abajo
+L 0x5407 presentacion_acaba  Dos segundos quieta y a la portada
+C 0x541D las variables de la portada, a cero
+L 0x5424 tienda_a_ram  Las dos mitades de la tienda, de los bancos 4 y 5
+C 0x542C a 0xCB00
+C 0x543C a 0xCD20
+L 0x544A fichas_tienda  Las doce fichas de la tienda, desde la tabla
+C 0x544F a la venta
+C 0x545C objeto, donde se escribe, subida, precio, y y x
+C 0x5460 16 bytes por ficha
+C 0x5465 11 por fila de la tabla
+D 0x546C 0x54F0 tienda_inicio  Doce piezas: objeto, donde se escribe (2), subida del precio (2, BCD), precio (3, BCD), y, x (2). Los precios van sin el cero final de la pantalla
+F 0x546C 11
+L 0x54F0 borde_ronda  El color de la ronda para borde y fondo
+L 0x5502 marcador  Las dos filas de arriba
+C 0x5508 letra 0x2F: el cielo de la ronda
+C 0x5512 en la ronda 8 no hay marcador
+D 0x5520 0x5528 color_ronda  Color del borde y del fondo de cada ronda
+L 0x5528 graficos_ronda  Sprites, letras y colores de la ronda
+C 0x5533 el banco de la ronda
+C 0x5536 los dibujos de sprite de los enemigos
+C 0x5542 las letras, tercio de arriba
+C 0x554B tercio de en medio
+C 0x5554 tercio de abajo
+C 0x555D los colores, igual tres veces
+D 0x5579 0x5581 banco_ronda_2  Otra vez el banco de cada ronda
+L 0x5581 marcador_fijo  Lo que no cambia: "RD.", los ceros finales, el dolar y "1UP" o "2UP"
+C 0x558D el cero de los puntos
+C 0x5595 el cero del dinero
+C 0x559D el dolar
+C 0x55AB el segundo jugador
+L 0x55B2 marcador_quien  Tres letras
+D 0x55BC 0x55C5 marcador_textos  "RD.", "1UP" y "2UP"
+F 0x55BC 3
+L 0x55C5 pinta_reserva  Las naves de reserva: seis como mucho
+L 0x55CE pinta_reserva_n  Seis letras, una nave por cada una que queda
+L 0x55E4 pinta_equipo  El nombre de la bomba y del arma en el marcador
+C 0x55F6 la bomba
+C 0x560E el arma
+L 0x5615 pinta_ronda  El numero de ronda
+C 0x5618 letra 0x1C: el 1
+L 0x5621 pinta_dinero  El dinero del que juega
+C 0x5637 los ceros de delante, en blanco
+B 0x5647 ===== DINERO Y PUNTOS =====
+L 0x5647 suma_dinero  Suma al dinero la cantidad A de la tabla
+C 0x5655 A por tres
+C 0x565F sin partida no se suma
+D 0x567D 0x569B cantidades  Diez cantidades de dinero en BCD, sin el cero final: 0, 10, 50, 100, 200, 500, 1000, 2000, 5000 y 10000
+F 0x567D 3
+L 0x5671 suma_dinero_ya  Al del que juega
+L 0x5674 suma_dinero_fin  Devuelve los registros
+L 0x569B pinta_puntos  Los puntos de los dos y el record
+C 0x56CB en partida, solo los del que juega
+C 0x56D0 en la portada, los tres
+L 0x56F5 pinta_puntos_partida  Los del que juega, arriba a la izquierda
+L 0x5709 pinta_puntos_2  El segundo jugador
+L 0x5716 bcd_a_letras  Tres bytes BCD (DE) a seis letras (HL), de mayor a menor
+C 0x571B la cifra alta
+C 0x5723 letra 0x1B: el 0
+C 0x5728 la cifra baja
+L 0x5732 quita_ceros  Los ceros de delante, en blanco
+C 0x5737 la primera que no es cero acaba
+L 0x573F suma_puntos  Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x574D A por tres
+C 0x575C sin partida no se suma
+L 0x576D suma_puntos_2  Los del segundo jugador
+L 0x5776 mira_record  Compara de mayor a menor
+C 0x577D byte alto
+C 0x578C lo de en medio
+C 0x579B byte bajo
+L 0x57A1 record_nuevo  Lo que se acaba de sumar es el record
+L 0x57AC suma_puntos_fin  Devuelve los registros
+D 0x57B5 0x57C7 puntos  Seis cantidades en BCD, sin el cero final: 0, 10, 100 (enemigo), 1000 (base), 10000 (jefe) y 1000000 (final)
+F 0x57B5 3
+L 0x57C7 suma_bcd  (HL) + (IX), tres bytes BCD; el resultado, en 0xE568 y en su sitio
+C 0x57F3 de atras adelante
+L 0x57F6 mapa_a_ram  El mapa de la ronda, 22 filas de 128 letras, a 0xC000
+C 0x57FB la ronda 8 no tiene
+D 0x5808 0x5816 reserva_dir  Las siete listas de las naves de reserva
+F 0x5808 w7
+D 0x5816 0x5840 reserva  De 0 a 6 naves: la letra 0x2E es la nave y la 0x2F el cielo
+F 0x5816 6
+D 0x5840 0x584A bombas_dir  Nombres de las bombas en el marcador
+F 0x5840 w5
+D 0x584A 0x586D bombas_nombre  1.BOMB, 2.BOMBS, F.BOMB, S.BOMB y H.BOMB
+F 0x584A 7
+D 0x586D 0x5875 armas_dir  Nombres de las armas en el marcador
+F 0x586D w4
+D 0x5875 0x5889 armas_nombre  SHOT, WIDE, LASER y 7.WAY
+F 0x5875 5
+D 0x5889 0x588D cursor_portada  La moneda de la portada: y, x, dibujo 0x38 y amarillo
+D 0x588D 0x5895 cursor_paso  Lo que se mueve la moneda de la portada con arriba y abajo
+F 0x588D 2
+D 0x5895 0x58B0 lineas_portada  Nueve blancos, "1 PLAYER" y "2 PLAYERS"
+F 0x5895 9
+D 0x58B0 0x58CC letreros_ronda  "PLAYER 1 START" y "PLAYER 2 START"
+F 0x58B0 14
+B 0x58CC ===== LA NAVE =====
+L 0x58CC nave  Un paso de la nave: dibujos, efecto pendiente y movimiento
+C 0x58D1 estallando no cambia de dibujos
+L 0x58DF nave_mueve  Segun su estado
+C 0x58F1 no esta en juego
+C 0x58F7 volando
+C 0x58FC estallando
+C 0x58FF colocar: y = 0x57
+C 0x5903 x = 0x68
+C 0x590B las patas, 16 mas abajo
+C 0x5917 los colores de la ronda
+C 0x592C dibujo 0
+C 0x593A a volar
+L 0x593E nave_vuela  Mover, limites y dibujo
+L 0x5948 nave_estalla  32 trozos en 16 direcciones; el primer paso los prepara
+C 0x594C ya estallo
+C 0x5955 sonido 0x16
+L 0x595A trozos  Un paso de los 32
+L 0x5969 trozo  Segun su estado
+C 0x597B aun espera
+C 0x5981 sale: la direccion por dos
+C 0x5990 desde donde cayo la nave
+C 0x59A0 el color de la ronda
+L 0x59B5 trozo_vuela  Un paso cada dos cuadros
+C 0x59D2 por arriba
+C 0x59D7 por abajo
+C 0x59E4 por la derecha
+C 0x59E9 30 pasos como mucho
+L 0x59EF trozo_fuera  A borrar
+L 0x59F6 trozo_borra  Fuera de la pantalla, y uno mas acabado
+L 0x5A05 trozo_sigue  El siguiente
+C 0x5A16 los 32
+C 0x5A1B nave a colocar
+C 0x5A26 modo 4: fin de ronda
+C 0x5A2D se ha perdido una nave
+L 0x5A30 trozos_fin  Devuelve los registros
+L 0x5A36 trozos_prepara  Copia la tabla de los trozos y apunta donde estaba la nave
+C 0x5A3F 32 de 5 bytes
+L 0x5A53 nave_teclas  Un paso cada dos vueltas, segun las direcciones y el motor
+C 0x5A59 una de cada dos
+C 0x5A67 izquierda
+C 0x5A70 ha cambiado
+C 0x5A78 derecha
+C 0x5A81 ha cambiado
+C 0x5A84 sigue pulsada
+L 0x5A86 nave_cambia  Al soltar o cambiar de lado, se acaba la marcha rapida del decorado
+L 0x5A8C nave_medio_gas  Sigue pulsada: ha llegado al borde del centro?
+L 0x5A92 nave_al_centro  Mientras no llega al borde, la nave se va de uno en uno al lado contrario
+C 0x5A98 mirando a la izquierda, hacia la derecha
+C 0x5A9A mirando a la derecha, hacia la izquierda
+L 0x5A9C nave_centro_pon  Uno por paso
+L 0x5AA4 nave_paso  La tabla del motor: 16 combinaciones de direcciones, (dy, dx)
+C 0x5AB7 las cuatro direcciones
+C 0x5AC2 el cuerpo
+C 0x5AC9 las patas
+C 0x5AD1 con el jefe no hay decorado que corra
+C 0x5AD7 volviendo al centro, el paso de lado es otro
+L 0x5AD9 nave_x  De lado
+L 0x5AE9 nave_x_centro  Hacia el centro
+L 0x5AFB nave_teclas_fin  Las teclas de este paso
+L 0x5B02 nave_limites  Hasta donde llega
+C 0x5B06 en la ronda, la nave solo se mueve por el centro
+C 0x5B0C con el jefe, de 0x10 a 0xE0
+L 0x5B19 nave_limite_izq  Lado izquierdo del jefe
+L 0x5B28 nave_limite_ronda  En la ronda, x de 0x48 a 0xA8
+C 0x5B33 posada en el suelo
+C 0x5B3F posada y andando hacia el otro lado: el decorado espera
+L 0x5B44 nave_tope_der  Llego al borde derecho del centro
+C 0x5B4A mirando a la derecha: el decorado, al ritmo del motor
+L 0x5B4E nave_x_max  x = 0xA8
+L 0x5B56 nave_tope_izq  Llego al borde izquierdo del centro
+C 0x5B60 posada en el suelo
+L 0x5B71 nave_tope_izq_2  Mirando a la izquierda: el decorado, al ritmo del motor
+L 0x5B7B nave_x_min  x = 0x48
+L 0x5B83 nave_alto  Y de arriba abajo
+C 0x5B8C el suelo: 0x9F
+L 0x5B99 nave_techo  0x0F
+L 0x5BA5 nave_dibujo  El dibujo: volando, de pie o andando, hacia cada lado; cambia cada 5 vueltas
+C 0x5BA9 con el jefe no se posa
+C 0x5BAF en el suelo
+C 0x5BB9 quieta
+C 0x5BBC abajo
+C 0x5BC1 arriba y abajo a la vez
+C 0x5BC6 andando
+L 0x5BCC nave_posada  De pie
+C 0x5BCE el decorado la arrastra
+L 0x5BD7 nave_volando  Volando
+L 0x5BDA nave_lado  20 bytes despues, los que miran a la izquierda
+L 0x5BE5 nave_dibujo_cuadros  Cada cinco vueltas
+C 0x5BF5 el motor por cuatro
+C 0x5BFD la pareja de dibujos
+C 0x5C06 el cuerpo
+C 0x5C09 las patas
+C 0x5C10 el otro de la pareja
+D 0x5C22 0x5C32 colores_nave  Color del cuerpo y de las patas en cada ronda
+F 0x5C22 2
+D 0x5C32 0x5C3C velocidades_dir  Una tabla por motor
+F 0x5C32 w5
+D 0x5C3C 0x5CDC velocidades  Cinco motores por 16 combinaciones de direcciones, (dy, dx): 5, 7, 11, 13 y 15 puntos por paso
+F 0x5C3C 32
+D 0x5CDC 0x5D54 dibujos_nave  Parejas (cuerpo, patas) de dos en dos por motor: posada, andando y volando, cada una a la derecha y a la izquierda
+F 0x5CDC 20
+D 0x5D54 0x5DF4 trozos_inicio  Los 32 trozos: estado, direccion, cuadros que espera (1, 10, 20 o 30), cuadros del paso y pasos
+F 0x5D54 5
+D 0x5DF4 0x5E14 trozos_paso  (dy, dx) de las 16 direcciones
+F 0x5DF4 2
+D 0x5E14 0x5E1C trozos_color  El color en cada ronda
+L 0x5E1C nave_patrones  H, cuerpo, y L, patas: 32 bytes de cada uno a la VRAM
+C 0x5E29 dibujo 4 de la tabla de sprites
+C 0x5E3E dibujo 8
+D 0x5E48 0x6008 cuerpos  Catorce cuerpos de la nave: alas pequenias, grandes y los tres motores, a la derecha y a la izquierda
+F 0x5E48 16
+D 0x6008 0x60C8 patas  Seis dibujos de la parte de abajo: volando, de pie y andando
+F 0x6008 16
+L 0x60C8 efecto_pendiente  Toca el efecto que dejo la interrupcion
+L 0x60D5 dibujo_disparo  El dibujo del disparo, al hueco 0x0C
+L 0x60ED dibujo_bomba  El dibujo de la bomba, al hueco 0x10
+D 0x6105 0x6113 dibujos_dir  Los siete dibujos de disparos y bombas
+F 0x6105 w7
+D 0x6113 0x61F3 dibujos_disparo  Los siete, de 32 bytes: disparo doble, laser, ancho, siete tiros, bomba, bomba de fuego y pesa de 16 t
+F 0x6113 16
+L 0x61F3 cascadas  Ronda 7: ocho letras cambian de dibujo cada siete vueltas
+C 0x61F8 solo en la ronda 7
+C 0x61FD ni en la vuelta de jefes
+C 0x6202 ni con el jefe
+C 0x6208 siete vueltas
+C 0x6210 un juego
+C 0x6217 el otro
+L 0x621A cascadas_pinta  Ocho letras
+L 0x621E cascadas_letra  Una
+D 0x6246 0x6256 cascadas_donde  Donde esta cada letra en la VRAM
+F 0x6246 w4
+D 0x6256 0x6296 cascadas_1  Un juego de ocho letras
+F 0x6256 8
+D 0x6296 0x62D6 cascadas_2  El otro
+F 0x6296 8
+B 0x62D6 ===== EL DECORADO =====
+L 0x62D6 decorado  Hacia donde mira la nave y cuando avanza el decorado una letra
+C 0x62DB estallando se para
+C 0x62E3 ni izquierda ni derecha
+C 0x62EA derecha
+L 0x62F4 decorado_lado  Desde ahora, hacia ese lado
+L 0x62FB decorado_paso  Las vueltas por letra: 6 mientras la nave esta en medio y de 5 a 1 con ella en el borde, segun el motor
+C 0x62FF andando por el suelo, nada
+C 0x6301 5: la nave esta en medio
+L 0x630D decorado_cuenta  La cuenta
+C 0x631D todavia no
+C 0x6320 una letra
+C 0x632F hacia la derecha
+L 0x6333 decorado_atras  Hacia la izquierda
+L 0x6334 decorado_pinta  Compone la pantalla y mira las bases
+C 0x6338 con el jefe no hay decorado
+L 0x6347 decorado_jefe  Con los jefes, siempre mirando a la derecha
+C 0x634C en la ronda 8 se puede dar la vuelta
+D 0x6356 0x635C decorado_cuadros  Vueltas por letra: motores 0 a 4, y con la nave en medio
+L 0x635C nave_con_el_suelo  Posada, se va con el decorado
+C 0x637C ocho puntos
+D 0x6384 0x6386 suelo_paso  Hacia donde se va con el suelo
+L 0x6386 bufer_a_pantalla  Las 22 filas del bufer, a la pantalla, en tres trozos
+C 0x638F el puerto del VDP
+C 0x63AC segundo trozo, 0x1A40
+C 0x63B9 el tercero mide 192 bytes
+L 0x6395 bufer_1  256 bytes
+L 0x63A8 bufer_2  256 bytes
+L 0x63BB bufer_3  192 bytes
+L 0x63C0 compone_pantalla  22 filas de 32 letras del mapa, desde la columna del decorado
+L 0x6449 compone_fila  Una fila; el mapa se da la vuelta en la columna 128
+L 0x644F compone_letra  Una letra
+C 0x6450 la vuelta
+B 0x6460 ===== LA RONDA =====
+L 0x6460 ronda_paso  Un paso de todo lo que no es la nave
+C 0x6465 la nave esta estallando
+L 0x648C cobra  Lo que vale la moneda que se ha cogido
+C 0x6492 grupo 2: del jefe
+L 0x6496 cobra_base  Grupo 1: de una base; grupo 0: de un enemigo
+C 0x649C es de una base
+L 0x649E cobra_tabla  La tabla de su grupo
+C 0x64AA las del jefe van por turno
+C 0x64BD la moneda
+C 0x64CA el siguiente de cuatro
+L 0x64D8 cobra_ronda  Las otras, por ronda
+L 0x64E9 cobra_ya  Al dinero
+D 0x64EE 0x6553 valores_moneda  Punteros y listas: que cantidad (0x567D) vale cada moneda, segun de quien es y la ronda
+L 0x6553 mata_nave  La nave empieza a estallar
+L 0x655C busca_inteligente  Hay una bomba inteligente en el aire?
+C 0x656A esta en vuelo
+C 0x6572 y es la inteligente
+L 0x6575 busca_inteligente_otra  La siguiente
+L 0x657A inteligente  Todos los enemigos de la pantalla estallan
+C 0x657E las balas, fuera
+L 0x6585 inteligente_balas  48 bytes
+L 0x6591 inteligente_sprites  Seis sprites
+L 0x659F inteligente_enemigo  Los veinte
+C 0x65AC las monedas no
+C 0x65B1 ni el globo de la tienda
+C 0x65B6 ni el de las piezas
+C 0x65B9 sonido 0x13
+C 0x65BE sus puntos
+L 0x65D1 inteligente_sigue  El siguiente
+B 0x65D6 ===== EL TIEMPO DE LAS ARMAS =====
+L 0x65D6 tiempo_arma  Baja uno cada 28 vueltas; a cero, el arma se pierde y vuelve a la tienda
+C 0x65DB el disparo doble no se gasta
+C 0x65E3 ya a cero
+C 0x65ED 28 vueltas
+C 0x65FA uno menos, en BCD
+L 0x65FF arma_se_acaba  A cero?
+C 0x660C en la ronda 8 no hay marcador
+C 0x6613 los dos numeros, en blanco
+L 0x661E arma_devuelve  Vuelve a la venta
+C 0x6628 la ficha de esa arma
+C 0x662F a la venta
+C 0x6640 ya no se tiene
+C 0x6644 el disparo doble
+C 0x6651 y sale el globo de las piezas
+L 0x6654 arma_limpia  Fuera los siete disparos
+L 0x665B arma_limpia_fichas  Sus fichas
+L 0x6664 arma_limpia_sprites  Sus sprites
+L 0x666B pinta_tiempo  El tiempo en el marcador
+C 0x667D las decenas
+C 0x668A las unidades
+L 0x6692 bombas_quedan  Cuantas quedan de las de fuego, inteligentes y pesadas
+C 0x6697 la sencilla y la doble no se gastan
+C 0x669B ficha 8, 9 o 10 de la tienda
+L 0x66A4 bombas_ficha  Su ficha
+C 0x66B3 quedan
+C 0x66BF se acabaron: ya no se tiene
+C 0x66CD los numeros, en blanco
+L 0x66D8 bombas_sencilla  Vuelve la sencilla
+C 0x66E7 y sale el globo de las piezas
+L 0x66EB bombas_diez  Con diez se escriben dos cifras
+C 0x66FB el uno
+C 0x6703 y el cero
+L 0x6707 bombas_cifra  Una cifra
+D 0x6722 0x672A arma_ficha  La ficha de la tienda de cada arma: ancha, laser y siete tiros
+F 0x6722 w4
+B 0x672A ===== LOS GLOBOS =====
+L 0x672A globo_ronda  Al empezar la ronda, el globo de la tienda si se tiene el dinero del ultimo escalon alcanzado
+C 0x672E una vez por ronda
+C 0x6738 ya hay uno
+C 0x673C el ultimo escalon alcanzado
+L 0x6742 globo_ronda_mira  Con ese dinero
+L 0x6746 globo_cuenta  Acarreo mientras no hayan pasado 450 vueltas desde el ultimo
+L 0x6755 globo_mira  Cada vez que se llega a un escalon de dinero, un globo de tienda
+C 0x6759 ya hay uno
+C 0x675E con un arma de tiempo, ninguno
+C 0x6762 muy pronto
+C 0x6766 16 escalones
+L 0x676C globo_escalon  Ha salido?
+C 0x6773 el escalon siguiente
+L 0x677A globo_dinero  Si el dinero llega al escalon A, globo de la tienda
+C 0x678A sin partida, nada
+C 0x678E el segundo jugador
+L 0x6793 globo_compara  Llega?
+C 0x6799 clase 0x2E: el globo de la tienda
+L 0x67A2 globo_dinero_no  No sale
+D 0x67A4 0x67E4 escalones  16 escalones de dinero, de cuatro bytes. No estan en BCD y el dinero si: el quinto y el sexto son el mismo
+F 0x67A4 4
+L 0x67E4 compara_dinero  A = 1 si (DE) es menor que (HL); tres bytes, de mayor a menor
+C 0x67E9 el byte alto
+C 0x67F3 el de en medio
+C 0x67FD el bajo
+L 0x6801 dinero_no  No llega
+L 0x6804 dinero_si  Llega
+L 0x6807 globo_piezas  Al gastarse un arma o las bombas, el globo que lleva a elegir piezas
+C 0x6815 con el jefe no
+C 0x6816 clase 0x2F
+L 0x681C saca_globo  Un globo de clase B, por el lado contrario al que mira la nave
+C 0x681F el otro sentido
+L 0x682F saca_globo_hueco  Primera ficha libre
+C 0x684B el lado por el que sale
+C 0x6857 la salida 26
+C 0x6861 su y
+C 0x6866 su x
+C 0x686B ya hay un globo
+C 0x686E 450 vueltas hasta el siguiente
+L 0x6876 saca_globo_otra  La siguiente
+C 0x6887 catorce fichas
+L 0x688E cuenta_jefe  Sin bases, 120 vueltas y empieza el jefe
+C 0x689F el jefe
+C 0x68A6 callado
+L 0x68AA moneda_de_base  Una base destruida deja una moneda en su sitio
+C 0x68AC su y
+C 0x68AF su x
+L 0x68BD moneda_hueco  Primera ficha libre
+C 0x68C4 empieza estallando
+C 0x68D4 es de una base
+L 0x68DD moneda_otra  La siguiente
+C 0x68ED catorce fichas
+L 0x68F2 moneda_fin  Devuelve la ficha
+L 0x68F5 enemigo_con_decorado  Lo que va con el decorado se corre ocho puntos cuando avanza
+C 0x68FE aun no ha salido
+C 0x6904 ya se quita
+C 0x6909 no va con el
+C 0x690E no ha avanzado
+C 0x6920 se sale por un lado
+C 0x6923 si era de una base, uno menos
+D 0x692C 0x692E enemigo_corre  Ocho puntos a un lado o al otro
+B 0x692E ===== LOS ENEMIGOS =====
+L 0x692E enemigos  Un paso de las 20 fichas: enemigos, monedas y globos
+L 0x693A enemigo  Disparo, decorado, choque con la nave y lo que toque a su estado
+C 0x693E libre
+C 0x6958 a la rutina del estado
+D 0x6959 0x6967 enemigo_estados  0 sale, 1 vivo, 2 estalla, 3 cae la moneda, 4 moneda quieta, 5 se quita, 6 nada
+F 0x6959 w7
+L 0x6967 en_sale  Estado 0: sale
+L 0x696E en_vivo  Estado 1: mira si le da un disparo y se mueve
+L 0x697C en_estalla  Estado 2: tres dibujos y se convierte en moneda
+C 0x6981 el cuarto no llega a verse
+C 0x6984 empieza otra vida
+C 0x6990 la ruta, a cero
+L 0x69B0 en_moneda  Estado 3: deja moneda o no
+C 0x69B5 del jefe
+C 0x69BD las bases, siempre
+C 0x69C7 los enemigos, uno si y otro no
+L 0x69CF en_moneda_jefe  En la vuelta de jefes, los jefes no dejan nada
+L 0x69D7 en_moneda_cae  Que moneda es y donde cae
+L 0x69DD en_sin_moneda  Nada
+L 0x69E0 en_moneda_quieta  Estado 4: 240 vueltas y se quita
+L 0x69E6 en_quita  Estado 5: la ficha y el sprite, a cero
+L 0x69EB en_quita_ficha  32 bytes
+L 0x69F5 en_quita_sprite  4 bytes
+L 0x69FD en_nada  Estado 6: nada
+L 0x6A00 en_mueve  Un paso de su ruta
+L 0x6A03 en_dibuja  Dibujo y color
+L 0x6A09 enemigo_sigue  El siguiente
+C 0x6A18 veinte
+L 0x6A1E dibujo_enemigo  Cuatro dibujos en rueda, cuatro vueltas cada uno
+C 0x6A26 estallando
+L 0x6A2F dibujo_sentido  Las clases que van a la derecha tienen sus dibujos
+C 0x6A37 hacia la derecha
+L 0x6A3D dibujo_izquierda  Hacia la izquierda
+L 0x6A40 dibujo_clase  Los de su clase
+L 0x6A4A dibujo_pon  El que toca
+C 0x6A5E cuatro vueltas
+C 0x6A69 cuatro dibujos
+D 0x6A71 0x6AFD dibujos_der  Los dibujos de cada clase hacia la derecha (0 a 0x45)
+F 0x6A71 w8
+D 0x6AFD 0x6B89 dibujos_izq  Hacia la izquierda
+F 0x6AFD w8
+D 0x6B89 0x6B8D dibujos_estallido  El estallido
+D 0x6B8D 0x6C61 dibujos_lista  Los patrones, de cuatro en cuatro
+F 0x6B8D 4
+L 0x6C61 color_enemigo  El color
+C 0x6C69 el estallido, segun la ronda
+C 0x6C80 y segun el dibujo
+L 0x6C85 color_clase  El de su clase
+C 0x6C8A las monedas ya lo tienen
+D 0x6C97 0x6CA7 colores_estallido_dir  Uno por ronda
+F 0x6C97 w8
+D 0x6CA7 0x6CC7 colores_estallido  Tres dibujos y uno que no se ve
+F 0x6CA7 4
+D 0x6CC7 0x6D0D colores_enemigo  El color de cada clase (0 a 0x45)
+L 0x6D0D choque_disparos  Busca un disparo o bomba dentro del enemigo
+C 0x6D1D dos bombas y siete disparos
+L 0x6D1F choque_otro  El siguiente
+C 0x6D33 libre
+C 0x6D3B la bomba inteligente no choca: ya los mata a todos
+C 0x6D46 medio alto de ese disparo
+C 0x6D4E medio ancho
+C 0x6D62 la caja: el disparo, con 8 puntos y su tamano a cada lado
+C 0x6D86 por encima
+C 0x6D8E por debajo
+C 0x6D97 por la izquierda
+C 0x6D9F por la derecha
+C 0x6DAB unos disparos siguen y otros se gastan
+C 0x6DBC ya estallaba
+C 0x6DC2 las monedas no estallan
+C 0x6DC5 ni el globo de la tienda
+C 0x6DC8 ni el de las piezas
+C 0x6DC9 sonido 0x13
+C 0x6DCE sus puntos
+C 0x6DD1 a estallar
+D 0x6DE2 0x6DEB disparo_tras_choque  2: se gasta; 1: sigue (bomba de fuego y pesada)
+D 0x6DEB 0x6DFD disparo_caja  Medio alto y medio ancho de cada disparo
+F 0x6DEB 2
+L 0x6DFD moneda_empieza  La altura se lleva a una banda de 16 y con ella se elige como cae
+L 0x6E00 moneda_banda  Cuantas bandas
+C 0x6E10 la altura exacta de la banda
+C 0x6E18 con el jefe, de la lista
+C 0x6E25 de una base
+C 0x6E2C de un enemigo
+L 0x6E33 moneda_base_clase  La de las bases
+L 0x6E3E moneda_jefe_clase  Las del jefe: de tres en tres por una lista de 16
+L 0x6E5E moneda_dibujo  Dibujo y color; el dibujo lo pone encima 0x6A1E, y esta tabla los lleva al reves
+C 0x6E77 estado 4
+C 0x6E7A va con el decorado
+L 0x6E7F moneda_dura  240 vueltas
+D 0x6E8C 0x6E98 moneda_y  Las doce bandas de altura
+D 0x6E98 0x6EA0 moneda_enemigo  Que moneda dejan los enemigos en cada ronda: 0 grande, 1 mediana, 2 pequenia
+D 0x6EA0 0x6EA8 moneda_color  Color de las monedas en cada ronda
+D 0x6EA8 0x6EAB moneda_patron  Los tres dibujos de moneda, en el orden contrario al de las clases
+D 0x6EAB 0x6EB9 moneda_jefe_dir  La lista del jefe de cada ronda
+F 0x6EAB w7
+D 0x6EB9 0x6EF9 moneda_jefe_lista  Cuatro listas de 16 clases
+F 0x6EB9 16
+D 0x6EF9 0x6F00 moneda_base  Que moneda dejan las bases en cada ronda
+L 0x6F00 ruta_paso  Un paso de la ruta; las monedas toman prestada la clase 0x32 mas su banda
+C 0x6F05 los enemigos, la suya
+L 0x6F17 ruta_mira  Ya tiene ruta?
+L 0x6F29 ruta_cuenta  Cuadros del tramo
+C 0x6F36 sigue en el tramo
+C 0x6F3B el tramo siguiente
+L 0x6F48 ruta_suma  El (dy, dx) del tramo
+C 0x6F4B segun el sentido
+C 0x6F57 segun la clase
+C 0x6F62 segun el tramo
+C 0x6F71 por arriba
+C 0x6F76 por abajo
+C 0x6F82 por un lado
+C 0x6F8D las monedas recuperan su clase
+L 0x6F9A ruta_fin  Ya
+L 0x6F9B ruta_fuera  Se ha salido: se quita
+C 0x6F9B si era de una base, uno menos
+L 0x6FA4 ruta_duracion  Lo que dura el tramo; un 0 da la vuelta y sigue
+C 0x6FCA el otro sentido
+L 0x6FD1 ruta_duracion_pon  Apuntada
+L 0x6FD5 enemigo_cae  Puntos o dinero, y uno menos si salio de una base
+C 0x6FD8 las siete clases que salen de las bases, una por ronda
+C 0x6FF4 el globo de la tienda
+C 0x6FF8 el de las piezas
+L 0x6FFE base_enemigo_menos  Uno menos, sin bajar de cero
+L 0x7008 base_enemigo_pon  Apuntado
+L 0x700B enemigo_premio  Un enemigo, 100 puntos
+L 0x7019 moneda_premio  Una moneda, su valor
+L 0x701F globo_cogido  Ya puede salir otro
+L 0x7024 enemigo_se_va  Al salirse: la misma cuenta, sin premio
+C 0x702F 0xAA en vez de 0x11: los de la ronda 3 no se descuentan al salirse
+L 0x704C se_va_base  Uno menos
+L 0x7056 se_va_pon  Apuntado
+L 0x705A se_va_globo  Ya puede salir otro
+B 0x705F ===== LAS BALAS ENEMIGAS =====
+L 0x705F dispara_enemigo  Los que disparan lo hacen una vez, nada mas salir
+C 0x7064 solo los vivos
+C 0x706A las monedas no
+C 0x7070 no le toca
+C 0x7071 ya ha disparado
+L 0x708D bala_nueva  Primera de las seis libre
+L 0x7097 bala_hueco  Esta libre?
+C 0x70AD dibujo 0x1C
+C 0x70BB el color de la ronda
+L 0x70C1 bala_hueco_otra  La siguiente
+D 0x70CE 0x70D5 bala_color  El color en cada ronda
+L 0x70D5 balas  Un paso de las seis
+L 0x70DF bala  Apunta a la nave al salir y ya no cambia
+C 0x70FA hacia la nave: una de 16
+L 0x7103 bala_vuela  Le da a la nave?
+C 0x7110 (dy, dx) de su direccion
+C 0x7123 por los lados
+C 0x712A por arriba
+C 0x712E por abajo
+L 0x7135 bala_fuera  Se quita
+L 0x7145 bala_sigue  La siguiente
+D 0x7154 0x7174 bala_paso  (dy, dx) de las 16 direcciones
+F 0x7154 2
+B 0x7174 ===== LAS FORMACIONES =====
+L 0x7174 formacion  Cada 180 vueltas, la siguiente de las ocho de la ronda
+C 0x717B 180
+C 0x7197 16 bytes por ronda
+C 0x719C las ocho, en rueda
+C 0x71A7 el primer byte no se mira
+C 0x71A8 por donde salen
+C 0x71AE segun hacia donde mira la nave
+C 0x71B9 la lista de salidas de ese lado
+C 0x71CE desde la ronda 3
+C 0x71D2 disparan
+L 0x71D4 formacion_sentido  Vienen de frente
+L 0x71E8 formacion_enemigo  Una ficha libre por enemigo
+C 0x71FA clase 6: uno a cada lado
+C 0x71FE clases 0x12 y 0x21: tres a un lado y tres al otro
+L 0x7206 formacion_tres  Los tres primeros
+L 0x7214 formacion_dos  El primero a un lado y el segundo al otro
+L 0x7218 formacion_ficha  Sentido, decorado, disparo y tramo en que empieza
+C 0x7229 el cuarto byte no se mira
+C 0x722A su y
+C 0x722F su x
+C 0x7235 0xFF: no hay mas
+L 0x7241 formacion_hueco  La ficha siguiente
+C 0x7254 catorce fichas
+L 0x7259 formacion_fin  La proxima vez, la siguiente
+L 0x725E enemigo_de_base  La primera base en pantalla suelta su enemigo: uno cada 60 vueltas y dos como mucho
+C 0x7263 ya hay dos
+C 0x726B 60 vueltas
+L 0x7274 de_base_busca  Una base en pantalla
+C 0x727B su y
+C 0x7281 su x
+L 0x728A de_base_otra  La siguiente
+L 0x7292 de_base_sale  Hacia la nave
+C 0x7299 desde la ronda 3
+C 0x729B dispara
+L 0x729D de_base_sentido  Segun a que lado esta la nave
+L 0x72AB de_base_ficha  Busca ficha
+L 0x72B8 de_base_hueco  Libre?
+C 0x72CC la clase de la ronda
+C 0x72D7 va con el decorado
+C 0x72ED uno mas
+L 0x72F1 de_base_hueco_otra  La siguiente
+L 0x7307 de_base_fin  Ya
+D 0x7308 0x730F de_base_clase  La clase que sale de las bases en cada ronda
+L 0x730F limpia_ficha  32 bytes a cero
+B 0x7324 ===== CHOQUES =====
+L 0x7324 choque_nave  La nave contra enemigo, moneda o globo
+C 0x7329 ya se quita
+C 0x7330 estalla
+C 0x7337 la nave no vuela
+C 0x7341 por encima
+C 0x734C por debajo
+C 0x7357 por la izquierda
+C 0x7362 por la derecha
+C 0x7365 lo tocado se quita
+C 0x736E el globo de la tienda
+C 0x7373 el de las piezas
+C 0x7376 puntos o dinero
+C 0x737E era una moneda
+C 0x7381 era un enemigo: la nave estalla
+L 0x7385 choque_moneda  Sonido 0x0B
+L 0x738B choque_nada  Nada
+L 0x738C entra_tienda  Modo 2, a comprar
+L 0x739C entra_piezas  Modo 2, a elegir entre lo que ya se tiene
+L 0x73AF choque_bala  La bala o el tiro IY contra la nave; acarreo si le da
+C 0x73B4 la nave no vuela
+C 0x73BE por encima
+C 0x73C9 por debajo
+C 0x73D4 por la izquierda
+C 0x73DF por la derecha
+L 0x73E7 choque_bala_no  No le da
+L 0x73E9 disparos_a_bases  Cada disparo en vuelo contra las seis bases
+L 0x73F5 disparo_a_bases  En vuelo?
+C 0x7401 ha dado: se gasta
+L 0x7405 disparo_a_bases_sigue  El siguiente
+L 0x7419 golpe_base  El disparo contra las bases; acarreo si se gasta
+C 0x741D con el jefe no hay
+L 0x7430 golpe_base_mira  Esta en pantalla?
+C 0x743D la nave no vuela
+C 0x744B la caja de la ronda
+C 0x7453 por encima
+C 0x745E por debajo
+C 0x7469 por la izquierda
+C 0x7474 por la derecha
+C 0x747A la bomba de fuego
+C 0x747E la pesada
+C 0x7482 sonido 0x0C: golpe
+C 0x7491 el danio de ese disparo
+C 0x7499 aguanta mientras no baje de cero
+C 0x749C destruida
+C 0x749F 1000 puntos
+C 0x74A4 sonido 0x0D
+L 0x74A9 golpe_base_da  Se gasta
+L 0x74AD golpe_base_entera  Fuego y pesada: la base cae de una y la bomba sigue
+L 0x74BE golpe_base_otra  La siguiente
+C 0x74C8 seis
+L 0x74CF golpe_base_no  No se gasta
+D 0x74D1 0x74DA danio_base  Danio: bomba sencilla 8, doble 8, fuego (de una), inteligente 4, pesada (de una), disparo doble 2, ancho 4, laser 8 y siete tiros 4
+D 0x74DA 0x74F6 caja_base  La caja de las bases en cada ronda: arriba, abajo, izquierda y derecha desde su centro
+F 0x74DA 4
+L 0x74F6 destruye_base  La borra del mapa y deja su moneda
+C 0x7505 alto
+C 0x7507 ancho
+L 0x750E destruye_fila  Una fila
+L 0x7510 destruye_letra  Una letra
+D 0x7524 0x7532 tamano_base_2  Otra vez el alto y el ancho de las bases
+F 0x7524 2
+L 0x7532 choque_nave_base  La nave contra una base: caen las dos
+C 0x7537 la nave no vuela
+C 0x7544 la caja de la ronda
+C 0x754E por encima
+C 0x755B por debajo
+C 0x7568 por la izquierda
+C 0x7575 por la derecha
+L 0x757E choque_nave_base_no  No se tocan
+D 0x757F 0x759B caja_base_nave  La caja de las bases para la nave
+F 0x757F 4
+B 0x759B ===== LAS BASES =====
+L 0x759B bases  Cuales estan en pantalla y donde; sin ninguna, cuenta atras para el jefe
+L 0x75A6 base  Destruida?
+C 0x75B6 a caballo de la costura del mapa
+C 0x75C1 aun no se ve
+C 0x75C7 se ve durante 29 columnas
+C 0x75D2 ya no
+C 0x75DA a cuantas letras esta del borde
+L 0x75DD base_costura  Las de la costura se ven por el principio y por el final del mapa
+L 0x75F3 base_costura_1  Con el decorado por el principio
+L 0x7601 base_costura_2  Por el final
+L 0x760D base_en_pantalla  Su x en la pantalla
+C 0x761C choca con la nave?
+L 0x7621 base_fuera  No se ve
+L 0x7625 base_sigue  La siguiente
+C 0x7638 quedan bases
+C 0x763D ya se cuenta
+C 0x763E no quedan: 120 vueltas y el jefe
+L 0x764A bases_prepara  Las seis fichas, del banco de la ronda
+C 0x764E tras perder una nave siguen como estaban
+L 0x7658 base_prepara  Una
+C 0x765D a caballo de la costura
+C 0x7662 primera columna
+C 0x7667 la otra
+C 0x766C y
+C 0x7671 vida
+C 0x7676 donde esta en el mapa
+C 0x7680 letra que la borra
+D 0x768C 0x76FC formaciones_dir  Ocho formaciones por cada una de las siete rondas
+F 0x768C w8
+D 0x76FC 0x7B6C formaciones  Cuantos (no se mira), salida y, por enemigo: clase, si va con el decorado, tramo en que empieza y un byte sin leer; 0xFF acaba
+F 0x76FC 16
+D 0x7B6C 0x7B70 salidas_dir  Las salidas, mirando a la izquierda y a la derecha
+F 0x7B6C w2
+D 0x7B70 0x7BA6 salidas_der  27 salidas mirando a la derecha
+F 0x7B70 w9
+D 0x7BA6 0x7C78 salidas_der_yx  Parejas (y, x)
+F 0x7BA6 16
+D 0x7C78 0x7CAE salidas_izq  27 salidas mirando a la izquierda
+F 0x7C78 w9
+D 0x7CAE 0x7D62 salidas_izq_yx  Parejas (y, x)
+F 0x7CAE 16
+D 0x7D62 0x7D66 rutas_dir  Las rutas, por sentido
+F 0x7D62 w2
+D 0x7D66 0x7DEC rutas_izq  67 punteros, uno por clase: los pasos hacia la izquierda
+F 0x7D66 w8
+D 0x7DEC 0x7E72 rutas_der  67 punteros: los pasos hacia la derecha
+F 0x7DEC w8
+D 0x7E72 0x7EF8 rutas_cuadros  67 punteros: cuantos cuadros dura cada tramo
+F 0x7E72 w8
+D 0x7EF8 0x8084 cuadros_monedas  Los tramos de las monedas: once caidas, una por banda de altura
+F 0x7EF8 16
+D 0x8084 0x83A2 pasos_monedas  Los (dy, dx) de esas once caidas
+F 0x8084 16
+D 0x83A2 0x9116 rutas_datos  Las rutas de los enemigos y los globos: listas de duraciones y listas de (dy, dx); un 0 en la duracion da la vuelta al dibujo y la que sigue es la del tramo siguiente
+F 0x83A2 16
+B 0x9116 ===== DISPAROS Y BOMBAS (DENTRO DE LA INTERRUPCION) =====
+L 0x9116 armas_cuadro  60 veces por segundo, solo en la ronda, con el jefe y en la ronda 8
+C 0x9119 la ronda
+C 0x911D la ronda 8
+C 0x9125 ya es el final
+C 0x912B la nave no vuela
+C 0x9131 no esta en juego
+C 0x9143 la cortina del jefe no ha acabado
+C 0x9144 dos bombas y siete disparos
+L 0x914E armas_mira  Los que no vuelan
+L 0x9156 armas_limpia  Ficha a cero y sprite fuera
+L 0x915D armas_limpia_byte  Diez bytes
+L 0x9165 armas_mira_otro  El siguiente
+C 0x9173 primero los disparos
+L 0x917A disparos  Con el disparo de siete, los siete salen a la vez; con los demas, uno cada vez
+C 0x9182 el arma
+C 0x918B los siete tiros
+L 0x9191 disparos_alguno  Queda alguno de los siete en vuelo?
+L 0x91AD disparos_quedan  Si: a moverlos
+L 0x91B8 disparo_uno  Que disparo es, para el danio
+C 0x91CC en vuelo
+C 0x91D1 a borrar
+C 0x91D7 el boton, recien pulsado
+L 0x91DA disparo_sale  Nuevo
+C 0x91E4 el efecto del arma
+C 0x91F3 segun el lado
+C 0x9200 y el arma
+C 0x9201 que dibujo lleva
+C 0x9202 el hueco 0x0C
+C 0x921D el color, por ronda y arma
+C 0x9228 delante de la nave
+C 0x922F su y
+C 0x9237 su x
+C 0x923E los siete tiros
+C 0x9240 los demas, uno solo
+L 0x9254 disparos_mueve  Hasta siete
+L 0x9259 disparo_mueve  Uno
+C 0x9269 ya tiene direccion
+C 0x9273 segun el lado
+C 0x9276 cada uno de los siete, la suya; los demas disparos usan la septima, recta
+L 0x928F disparo_avanza  Su paso
+C 0x92A4 por la izquierda
+C 0x92A9 por la derecha
+C 0x92B1 por arriba
+C 0x92B6 por abajo
+C 0x92BB solo el de siete tiene mas
+L 0x92C1 disparo_otro  El siguiente
+L 0x92D6 disparo_se_sale  A borrar
+L 0x92DC disparo_borra  Libre
+D 0x92F1 0x92F5 disparo_paso_dir  Los pasos, mirando a la izquierda y a la derecha
+F 0x92F1 w2
+D 0x92F5 0x9315 disparo_paso  (dy, dx): el primero no se usa, seis en abanico y el recto, de 12 puntos
+F 0x92F5 2
+D 0x9315 0x9325 disparo_color_dir  Los colores de los disparos, por ronda
+F 0x9315 w8
+D 0x9325 0x9345 disparo_color  Disparo doble, ancho, laser y siete tiros
+F 0x9325 4
+D 0x9345 0x9349 disparo_dibujo_dir  Los dibujos, mirando a la izquierda y a la derecha
+F 0x9345 w2
+D 0x9349 0x9359 disparo_dibujo  Que dibujo lleva cada arma, por dos
+F 0x9349 8
+D 0x9359 0x935D disparo_clase  5 doble, 6 ancho, 7 laser y 8 siete tiros
+D 0x935D 0x9361 disparo_desde  (dy, dx) desde la nave, mirando a la izquierda y a la derecha
+F 0x935D 2
+D 0x9361 0x9365 disparo_efecto  El efecto de cada arma: 9, 0x14, 0x0E y 9
+L 0x9365 bombas  Una bomba en el aire, dos con la doble, y diez cuadros entre una y otra
+C 0x9371 ya puede salir otra
+C 0x937B la bomba de fuego esta ardiendo
+C 0x9383 la doble
+L 0x938A bomba  Una
+C 0x938F en vuelo
+C 0x9394 a borrar
+C 0x939A el boton de bomba, recien pulsado
+C 0x93A5 muy pronto
+L 0x93A6 bomba_sale  Sonido 0x0A
+C 0x93B9 la sencilla no se gasta
+C 0x93BE ni la doble
+C 0x93C1 las de fuego, inteligentes y pesadas estan en las fichas 7 y siguientes
+L 0x93C4 bomba_ficha  Su ficha de la tienda
+L 0x93CF bomba_gasta  Vuelve a la venta, y queda una menos; no mira si ya eran cero
+L 0x93D6 bomba_desde  Sale de debajo de la nave
+C 0x93DD segun el lado
+L 0x93E8 bomba_tabla  Cuatro bytes por bomba: dy, dx, dibujo y uno que no se lee
+C 0x93F6 la pesada
+C 0x93FB cae desde arriba del todo
+L 0x9402 bomba_y  La y de la nave mas lo suyo
+L 0x9407 bomba_x  La x de la nave mas lo suyo
+C 0x9410 el hueco 0x10
+C 0x942B el color, por ronda; el tipo no llega a mirarse
+C 0x942F diez cuadros
+L 0x9437 bomba_vuela  Un paso cada dos cuadros
+C 0x9452 la inteligente ya la ha cogido 0x655C
+C 0x9455 la pesada
+C 0x9458 cae a toda velocidad
+L 0x945C bomba_lado  El lado que miraba la nave al soltarla
+L 0x9475 bomba_cae  La curva de caida
+C 0x947C hacia la izquierda
+L 0x9482 bomba_punto  El (dy, dx) de este punto
+C 0x949B por los lados
+C 0x94A3 por abajo
+L 0x94AC bomba_fuego_mira  La de fuego, contra las bases
+C 0x94B1 no es la de fuego
+L 0x94B9 bomba_fuego_base  Una base en pantalla
+C 0x94C7 la nave tiene que estar mas alta que la base
+C 0x94CE la bomba ha llegado a la altura de la base: arde
+L 0x94D1 bomba_fuego_resta  Vuelta al principio de la ficha
+L 0x94D5 bomba_fuego_otra  La siguiente
+L 0x94E0 bomba_acelera  Punto siguiente de la curva
+C 0x94EB el ultimo se repite
+L 0x94EF bomba_otra  La segunda
+L 0x94FE llamas  La bomba de fuego abierta: dos llamas que corren por la altura de la base, una a cada lado
+L 0x9504 llama  Cuatro puntos por cuadro
+C 0x9517 una a la derecha y otra a la izquierda
+C 0x951C se sale
+L 0x9522 llama_acaba  Las dos apagadas
+L 0x9535 llama_otra  La otra
+L 0x9544 bomba_borra  Libre
+L 0x954F bomba_borra_otra  La segunda
+L 0x955E bomba_arde  La bomba se convierte en dos llamas
+C 0x9567 la y de la base
+C 0x956E dibujo 0x14
+C 0x9592 dibujo 0x18
+L 0x959B limpia_disparo  Ficha a cero y sprite fuera
+D 0x95C0 0x95E8 bomba_desde_donde  Mirando a la izquierda y a la derecha: dy, dx, dibujo y uno que no se lee, por bomba
+F 0x95C0 4
+D 0x95E8 0x960E caida_izq  La curva de caida hacia la izquierda, 19 puntos
+F 0x95E8 2
+D 0x960E 0x9634 caida_der  La curva hacia la derecha
+F 0x960E 2
+D 0x9634 0x9637 llama_paso  0, 4 y -4
+D 0x9637 0x9647 bomba_color_dir  Colores de las bombas, por ronda
+F 0x9637 w8
+D 0x9647 0x966F bomba_color  Cinco por ronda
+F 0x9647 5
+B 0x966F ===== LOS JEFES =====
+L 0x966F jefe_paso  Un paso de la pelea
+C 0x9673 no hay jefe
+C 0x9679 la nave estalla
+C 0x9680 la primera vez
+C 0x9688 la nave, a la izquierda, a media altura
+L 0x969C jefe_vivo  Mientras vive: el tiempo del arma y los choques
+C 0x96A6 con el cuerpo
+C 0x96A9 la nave contra el cuerpo
+L 0x96AC jefe_pinta  Fondo liso, el jefe encima y a la pantalla
+C 0x96BA ya esta destruido
+C 0x96BC sus piezas
+C 0x96C4 el jefe 3 lanza sus tiros el solo
+C 0x96C5 y los tiros
+L 0x96C9 jefe_monedas  Destruido: veinte monedas y 150 vueltas para cogerlas
+C 0x96DB quedan
+C 0x96DC modo 4: fin de ronda
+L 0x96E2 jefe_monedas_salen  Las veinte
+C 0x96EA 150 vueltas
+D 0x96F1 0x96F9 jefe_borde  Color del borde con cada jefe
+L 0x96F9 jefe2_golpes  Las tres piezas del jefe 2
+L 0x9703 jefe3_golpes  Las nueve del jefe 3
+D 0x970D 0x9711 jefe2_caja  Caja de las piezas del jefe 2
+D 0x9711 0x9715 jefe3_caja  Caja de las piezas del jefe 3
+L 0x9715 golpes_piezas  Cada pieza contra bombas y disparos
+L 0x971D golpes_pieza  Viva?
+C 0x9725 estado, y y x, a variables de paso
+C 0x9734 los nueve disparos
+L 0x9749 golpes_pieza_otra  La siguiente; mira siempre nueve
+L 0x9760 golpe_pieza  Los disparos dentro de la caja de la pieza
+L 0x976E golpe_pieza_disparo  En vuelo?
+C 0x977C la pieza ya ha caido
+C 0x9784 la bomba inteligente da siempre
+C 0x978E por encima
+C 0x9799 por debajo
+C 0x97A4 por la izquierda
+C 0x97AF por la derecha
+L 0x97B2 golpe_pieza_da  Le ha dado
+C 0x97B7 la bomba pesada no se gasta
+C 0x97C1 sonido 0x0C
+L 0x97D0 golpe_pieza_ficha  La ficha de la pieza
+L 0x97D8 golpe_pieza_danio  El danio se acumula
+C 0x97E8 el danio de ese disparo
+C 0x97F7 lo que aguanta: 80 las del jefe 2 y 64 las del 3
+L 0x97FA golpe_pieza_cae  Una menos
+C 0x9803 cuantas hay que tirar: 3 o 9
+C 0x980E el jefe, destruido
+C 0x9821 sonido 3
+C 0x9826 10000 puntos
+L 0x982B golpe_pieza_quita  Fuera de la pantalla
+L 0x9835 golpe_pieza_otro  El disparo siguiente
+D 0x9849 0x984F pieza_vida  Lo que aguanta cada pieza, por ronda (solo las rondas 2 y 3)
+D 0x984F 0x9855 pieza_cuantas  Cuantas piezas hay que tirar (solo las rondas 2 y 3)
+L 0x9855 golpes_jefe  Los disparos contra el cuerpo, menos en las rondas 2 y 3
+C 0x985A el jefe 2 solo sufre en sus piezas
+C 0x985D y el 3 igual
+L 0x9868 golpe_jefe  En vuelo?
+C 0x9875 la bomba inteligente da siempre
+C 0x987F la caja del jefe
+C 0x9892 por encima
+C 0x989D por debajo
+C 0x98A8 por la izquierda
+C 0x98B3 por la derecha
+C 0x98BE la bomba pesada lo destruye de una
+L 0x98C1 golpe_jefe_da  Le ha dado
+C 0x98D6 el danio de ese disparo
+C 0x98DE se acumula
+C 0x98EF mas que su vida: destruido
+C 0x98FD cada 30 de danio, el color siguiente
+C 0x990B cuatro colores
+L 0x9913 jefe_cae  Destruido
+C 0x9924 en la vuelta de jefes, ni sonido ni puntos
+C 0x9925 sonido 3
+C 0x992A 10000 puntos
+L 0x9930 golpe_jefe_gasta  El disparo se gasta
+L 0x9938 golpe_jefe_otro  El siguiente
+D 0x9947 0x9950 danio_jefe  Danio: 8, 8, 8 (fuego), 4 (inteligente), de una (pesada), 2, 4, 8 y 4
+D 0x9950 0x9957 jefe_vida  Lo que aguanta cada jefe
+D 0x9957 0x9967 jefe_caja_dir  Todas las rondas usan la misma caja
+F 0x9957 w8
+D 0x9967 0x998B jefe_caja  Arriba, abajo, izquierda y derecha, por disparo: iguales para todos
+F 0x9967 4
+L 0x998B choque_nave_jefe  La nave contra el cuerpo del jefe
+C 0x9990 ya estalla
+C 0x999A el jefe ya no esta
+C 0x99A6 la caja de la ronda
+C 0x99AE por encima
+C 0x99B9 por debajo
+C 0x99C4 por la izquierda
+C 0x99CF por la derecha
+L 0x99D6 choque_nave_jefe_no  No se tocan
+D 0x99D7 0x99F3 jefe_caja_nave  Arriba, abajo, izquierda y derecha, por ronda
+F 0x99D7 4
+L 0x99F3 veinte_monedas  El jefe se deshace en veinte estallidos que caen como monedas
+C 0x99F9 las veinte fichas, a cero
+C 0x9A07 y sus sprites
+L 0x9A1C veinte_monedas_una  Empieza estallando
+C 0x9A2C su y
+C 0x9A31 su x
+D 0x9A43 0x9A6B veinte_monedas_yx  Las veinte (y, x)
+F 0x9A43 2
+L 0x9A6B fondo_jefe  El bufer, con la letra lisa de la ronda
+L 0x9A7C fondo_jefe_letra  704 letras
+D 0x9A85 0x9A8D fondo_jefe_letras  La letra lisa de cada ronda
+L 0x9A8D jefe  Un paso del cuerpo
+C 0x9A96 destruido
+C 0x9AA5 a la rutina del estado
+D 0x9AA6 0x9AB2 jefe_estados  0 colocar, 1 volar, 2 a 5 nada
+F 0x9AA6 w6
+L 0x9AB2 jefe_coloca  Su sitio, y el borde
+C 0x9AC8 cinco bytes por ronda
+C 0x9AD3 y, x, lo que baja al empezar y donde se pinta
+C 0x9AD5 estado 1
+D 0x9AED 0x9B10 jefe_sitio  y, x, un byte, y desplazamiento en el bufer
+F 0x9AED 5
+L 0x9B10 jefe_vuela  Moverse y animarse
+C 0x9B1A cada cuatro vueltas
+C 0x9B33 sin animacion
+C 0x9B47 40 dibujos
+D 0x9B53 0x9B61 jefe_animacion_dir  Solo se animan los jefes 1, 4 y 6
+F 0x9B53 w7
+D 0x9B61 0x9BD9 jefe_animacion  Tres listas de 40 dibujos
+F 0x9B61 40
+L 0x9BD9 jefe_estado_2  Nadie pone este estado
+L 0x9BDC jefe_estado_3  Nadie pone este estado
+L 0x9BDF jefe_estado_4  Nadie pone este estado
+L 0x9BE0 jefe_estado_5  Nadie pone este estado
+L 0x9BE1 jefe_dibuja  El cuerpo, al bufer
+L 0x9BE5 jefe_mueve  Un tramo cada tantas vueltas: siempre letras enteras
+C 0x9BEC todavia no
+C 0x9BF9 lo que tarda el de esta ronda
+C 0x9C06 cuantos tramos
+C 0x9C10 vuelta a empezar
+L 0x9C14 jefe_tramo  (dy, dx) en letras
+C 0x9C23 el de la ronda no se mueve
+C 0x9C2D lo que baja
+C 0x9C36 lo que avanza
+C 0x9C42 por ocho: puntos
+C 0x9C49 por 32: filas del bufer
+C 0x9C65 su y
+C 0x9C71 su x
+C 0x9C80 donde se pinta
+D 0x9C88 0x9C90 jefe_espera  Vueltas por tramo, en cada ronda
+D 0x9C90 0x9C97 jefe_tramos  Tramos de la vuelta, en cada ronda
+D 0x9C97 0x9CA5 jefe_vuelo_dir  Los tramos de cada ronda
+F 0x9C97 w7
+D 0x9CA5 0x9DFD jefe_vuelo  Tramos de cuatro bytes: dy y dx en letras, con signo de 16 bits
+F 0x9CA5 16
+L 0x9DFD jefe_monta  El dibujo del jefe, con la pieza animada y los colores del danio
+C 0x9E06 una copia
+C 0x9E18 este no se anima
+C 0x9E2C el dibujo que toca
+C 0x9E34 doce letras que cambian
+L 0x9E36 jefe_letra  Una
+L 0x9E41 jefe_al_bufer  Colores y copia
+C 0x9E60 alto
+C 0x9E65 ancho
+L 0x9E6A jefe_fila  Una fila del dibujo
+C 0x9E7F la fila de abajo del bufer
+D 0x9E91 0x9E9F jefe_letras_dir  Las doce letras que cambian
+F 0x9E91 w7
+D 0x9E9F 0x9ECF jefe_letras  Donde estan en la copia
+F 0x9E9F w8
+D 0x9ECF 0x9EDD jefe_dibujos_dir  Los dibujos de la animacion
+F 0x9ECF w7
+D 0x9EDD 0x9EF3 jefe_dibujos  Tres, cuatro y cuatro dibujos
+F 0x9EDD w8
+D 0x9EF3 0x9F77 jefe_dibujos_letras  De doce letras cada uno
+F 0x9EF3 12
+D 0x9F77 0x9F85 jefe_tamano  Alto y ancho en letras de cada jefe
+F 0x9F77 2
+L 0x9F85 jefe_colores  Repinta sus letras segun el danio que lleva
+C 0x9F89 sin danio
+C 0x9F9B este no cambia
+C 0x9F9C cuantas letras
+C 0x9FB6 los colores de este danio
+C 0x9FC2 el primer byte de cada pareja
+L 0x9FC3 jefe_color_letra  Una letra, en los tres tercios
+C 0x9FCA la tabla de colores
+L 0x9FD2 jefe_color_tercio  Ocho bytes
+C 0x9FF3 el tercio siguiente
+D 0xA017 0xA025 jefe_color_letras_dir  Que letras cambian en cada ronda
+F 0xA017 w7
+D 0xA025 0xA089 jefe_color_filas_dir  50 juegos de ocho colores
+F 0xA025 w8
+D 0xA089 0xA219 jefe_color_filas  Los juegos, un color por linea
+F 0xA089 8
+D 0xA219 0xA29F jefe_color_letras  Por ronda: cuantas y donde esta el color de cada una
+F 0xA219 16
+D 0xA29F 0xA2AD jefe_color_danio_dir  Por ronda, los punteros por danio
+F 0xA29F w7
+D 0xA2AD 0xA2DF jefe_color_danio  Cinco punteros por ronda
+F 0xA2AD w5
+D 0xA2DF 0xA3D7 jefe_color_juegos  Que juego de colores lleva cada letra
+F 0xA2DF 16
+L 0xA3D7 jefe_piezas  Las piezas de los jefes 2 y 3
+C 0xA3DC el 2
+C 0xA3E1 los demas no tienen
+C 0xA3E2 los golpes
+C 0xA3F1 no hay tiros
+L 0xA3FE jefe3  Nueve caras en arco; una late y dispara dos tiros
+L 0xA403 jefe3_pieza  Una
+C 0xA408 destruida
+C 0xA410 en juego
+C 0xA415 perdida
+L 0xA41F jefe3_coloca  Dibujo y color
+L 0xA42E jefe3_sigue  Va pegada al cuerpo
+L 0xA431 jefe3_late  La que late cambia de dibujo cada cinco vueltas, tambien ya destruida
+C 0xA44F no es esta
+C 0xA465 a mitad del latido
+C 0xA46E destruida: tira, pero sin sonido
+C 0xA470 sonido 0x10
+L 0xA475 jefe3_tira  Dos tiros
+L 0xA480 jefe3_late_fin  Seis dibujos y pasa a la siguiente
+C 0xA493 dieciseis turnos
+L 0xA49D jefe3_golpe  Nadie escribe (ix+2): esta parte no llega a nada
+C 0xA4A9 cinco golpes
+L 0xA4BA jefe3_golpe_fin  Golpe anotado
+L 0xA4BE jefe3_otra  La siguiente
+L 0xA4CC jefe3_perdida  Se limpia cada vez
+L 0xA4DA jefe3_sitio  Su (dy, dx) desde el cuerpo
+D 0xA4F7 0xA4FD jefe3_latido  Los seis dibujos del latido
+D 0xA4FD 0xA50E jefe3_turnos  Que pieza late en cada turno; el ultimo byte no se lee
+D 0xA50E 0xA522 jefe3_sitios  (dy, dx) de cada pieza; la primera no se usa
+F 0xA50E 2
+L 0xA522 jefe2  Tres piezas que dan vueltas alrededor
+L 0xA532 jefe2_pieza  Una
+C 0xA537 destruida
+C 0xA53F en juego
+C 0xA544 perdida
+C 0xA55C su dibujo
+C 0xA56E en que punto de la vuelta empieza
+L 0xA572 jefe2_otra  La siguiente
+L 0xA581 jefe2_gira  44 puntos por vuelta
+L 0xA59B jefe2_golpe  Nadie escribe (ix+3): esta parte no llega a nada
+L 0xA5BD jefe2_perdida  Se limpia cada vez
+L 0xA5C7 jefe_sitio_pon  y y x del cuerpo mas la pareja de la tabla
+D 0xA5DA 0xA5E2 jefe2_sitios  Donde empiezan; la primera no se usa
+F 0xA5DA 2
+D 0xA5E2 0xA63C jefe2_vuelta  Los puntos de la vuelta: se usan 44
+F 0xA5E2 2
+D 0xA63C 0xA640 jefe2_fase  En que punto empieza cada una
+B 0xA640 ===== LOS TIROS DE LOS JEFES =====
+L 0xA640 tiros_quedan  Jefes 2 y 5: hay alguno en vuelo?
+L 0xA64A tiros_quedan_cuenta  Los quince
+L 0xA652 tiros_quedan_mira  Este
+L 0xA65A tiros_quedan_otro  El siguiente
+L 0xA666 tiros  Si no hay, se cargan; si hay, se mueven
+C 0xA675 los hay
+C 0xA67D jefe 2
+C 0xA682 jefe 3
+C 0xA687 jefe 4: las bolas
+C 0xA68C jefe 5
+C 0xA691 jefe 6: los que persiguen
+C 0xA694 jefes 1 y 7: sonido 0x11
+C 0xA699 quince
+L 0xA69E tiros_carga  Todos salen del mismo punto
+L 0xA6BB tiros_cargados  Ya los hay
+L 0xA6C1 tiros_carga_2  Jefes 2 y 5: sonido 0x12 y quince
+L 0xA6CB tiros_carga_2_uno  Igual
+L 0xA6E6 tiros_jefe3  Dos, desde la cara que late
+L 0xA6FD tiros_jefe3_cara  Su sprite
+L 0xA703 tiros_jefe3_uno  Uno arriba y otro abajo
+C 0xA71B dibujo 0x98
+C 0xA72B diez puntos a la izquierda por paso
+L 0xA743 tiros_jefe3_fin  Ya los hay
+L 0xA74C tiro_color  El color de la ronda
+L 0xA75B tiro_otro  Ficha y sprite siguientes
+L 0xA766 tiro_sitio  Desde el cuerpo del jefe
+L 0xA783 tiro_avanza  Su paso; devuelve la x
+L 0xA796 tiro_limpia  Ficha a cero y sprite fuera
+L 0xA7B3 tiro_dibujo  El primero de los dibujos de la ronda
+L 0xA7CA tiros_mueve  Los de la ronda
+L 0xA7D8 tiro  Uno
+C 0xA7DC libre
+C 0xA7E1 se ha salido
+C 0xA7E9 el jefe 4 tiene los suyos
+C 0xA7F0 ya tiene direccion
+C 0xA801 la siguiente, de tres en tres
+C 0xA811 jefes 1 y 7, 32 direcciones
+C 0xA81B jefes 2 y 5, ocho
+L 0xA81E tiro_paso  (dy, dx)
+L 0xA828 tiro_ritmo  Cada tres vueltas; el jefe 3, todas
+L 0xA83E tiro_vuela  Un paso
+C 0xA843 por la izquierda
+C 0xA848 por la derecha
+C 0xA850 por arriba
+C 0xA855 por abajo
+C 0xA858 le da a la nave?
+L 0xA860 tiro_anima  Cuatro dibujos en rueda
+L 0xA883 tiro_sigue  El siguiente
+L 0xA892 tiro_fuera  A borrar
+L 0xA899 tiro_borra  Cuando se han ido todos, otra andanada
+L 0xA8B9 tiro_borra_ficha  Jefe 3, dos; jefes 2 y 5, otra cuenta
+L 0xA8D1 tiro_borra_2_5  Los quince
+L 0xA8EB tiro_borra_3  Los dos
+L 0xA903 tiro_se_sale  Jefes 2 y 5: vuelven a caer desde arriba, una vez
+L 0xA911 tiro_recoloca  Ya han vuelto una vez?
+C 0xA922 una de cuatro filas de salidas
+L 0xA92B tiro_recoloca_x  Su x
+C 0xA944 desde arriba
+L 0xA958 tiro_recoloca_paso  A que velocidad cae
+C 0xA978 los quince
+L 0xA990 bolas  Jefe 4: catorce bolas en dos tandas de siete, por dos lados
+L 0xA995 bola  Una
+C 0xA99A a borrar
+C 0xA9A2 espera
+C 0xA9A7 vuela
+C 0xA9AC aparcada
+C 0xA9C2 las siete primeras, la tanda 0
+C 0xA9C4 las otras, la 1
+L 0xA9C8 bola_espera  Lo que espera su tanda
+L 0xA9EF bolas_repartidas  Ya no se reparten mas
+L 0xA9FA bola_sale  Se acabo la espera
+C 0xAA11 una de seis salidas, por turno
+C 0xAA1D su y
+C 0xAA26 su x
+C 0xAA33 su dibujo
+C 0xAA37 blanca
+L 0xAA4B bola_paso  Una de seis direcciones, por turno
+L 0xAA7F bola_vuela  Un paso cada cuatro vueltas
+C 0xAA93 por los lados
+C 0xAA9B por arriba
+C 0xAAA0 por abajo
+C 0xAAA3 le da a la nave?
+L 0xAAAB bola_otra  La siguiente
+L 0xAAB9 bola_fuera  A borrar
+L 0xAAC0 bola_borra  Se aparca hasta que esten las siete de su tanda
+C 0xAAEB la septima
+L 0xAAF4 bolas_tanda_0  Las siete, a empezar
+L 0xAB11 bola_borra_1  La otra tanda
+L 0xAB23 bolas_tanda_1  Las siete, a empezar
+L 0xAB40 tiros_jefe6  Jefe 6: ocho, uno cada veinte vueltas, y cada uno elige camino segun donde esta la nave
+L 0xAB42 tiro6  Uno
+C 0xAB52 todavia no
+C 0xAB60 sale por debajo del cuerpo, ocho puntos mas alla que el anterior
+C 0xAB74 desde abajo
+C 0xAB78 dibujo 0xA0
+L 0xAB83 tiro6_vuela  Un paso cada dos vueltas
+C 0xAB92 en que tercio de 32 puntos esta la nave
+C 0xABA7 el tiro esta en los tres primeros
+C 0xABBA la diferencia, sin bajar de cero
+L 0xABC2 tiro6_izquierda  El tercio de la nave mas uno
+L 0xABCD tiro6_camino  Uno de ocho caminos
+C 0xABE3 los nueve primeros pasos, siempre el primero de la lista
+C 0xABEE y desde el 25, siempre el ultimo
+L 0xABF0 tiro6_paso  Avanza por la lista
+L 0xABF4 tiro6_suma  (dy, dx)
+C 0xAC05 por los lados
+C 0xAC0D por abajo
+L 0xAC10 tiro6_fuera  Libre
+L 0xAC2F tiro6_choca  Le da a la nave?
+L 0xAC37 tiro6_punto  El punto siguiente
+L 0xAC3A tiro6_otro  El siguiente
+D 0xAC52 0xAC62 tiro6_caminos_dir  Ocho caminos
+F 0xAC52 w8
+D 0xAC62 0xAE02 tiro6_caminos  De 26 pasos (dy, dx)
+F 0xAC62 26
+D 0xAE02 0xAE04 bola_dibujos  El dibujo de cada tanda
+D 0xAE04 0xAE12 tiro_dibujos_dir  Los dibujos del tiro de cada jefe
+F 0xAE04 w7
+D 0xAE12 0xAE2E tiro_dibujos  De cuatro en cuatro
+F 0xAE12 4
+D 0xAE2E 0xAE3E jefe3_sprite  En que sprite esta la cara que late
+D 0xAE3E 0xAE42 bola_salidas_dir  Una lista por tanda
+F 0xAE3E w2
+D 0xAE42 0xAE5E bola_salidas  Siete (dy, dx) desde el cuerpo; la septima no se usa
+F 0xAE42 2
+D 0xAE5E 0xAE9E tiro_pasos  32 direcciones para los jefes 1 y 7
+F 0xAE5E 16
+D 0xAE9E 0xAEA6 tiro_columnas_dir  Cuatro filas de salidas
+F 0xAE9E w4
+D 0xAEA6 0xAED6 tiro_columnas  Tres filas de 16 x; la ultima de cada una no se usa
+F 0xAEA6 16
+D 0xAED6 0xAEE6 tiro_pasos_2  Ocho direcciones para los jefes 2 y 5
+F 0xAED6 2
+D 0xAEE6 0xAEF4 tiro_desde  (dy, dx) desde el cuerpo, por ronda
+F 0xAEE6 2
+D 0xAEF4 0xAEFB tiro_cuantos  Cuantos tiros, por ronda
+D 0xAEFB 0xAF03 tiro_caida  Las velocidades de los que caen desde arriba
+D 0xAF03 0xAF0A tiro_mascara  Cuantas direcciones se usan, por ronda
+D 0xAF0A 0xAF0E bola_pasos_dir  Una lista por tanda
+F 0xAF0A w2
+D 0xAF0E 0xAF2A bola_pasos  Siete (dy, dx); la septima no se usa
+F 0xAF0E 2
+D 0xAF2A 0xAF2C bola_esperas  Lo que espera cada tanda
+D 0xAF2C 0xAF2F tiro3_alto  0, y 16 puntos a cada lado
+D 0xAF2F 0xAF36 tiro_colores  El color de los tiros, por ronda
+B 0xAF36 ===== FIN DE RONDA, NAVES Y GAME OVER =====
+L 0xAF36 fin_de_ronda  Modo 4: ronda siguiente o una nave menos
+C 0xAF46 se ha perdido una nave
+C 0xAF4D vuelta de jefes
+C 0xAF54 la ronda 8
+C 0xAF5C tras la 7
+C 0xAF60 vuelve a la primera
+C 0xAF64 y empieza la vuelta de jefes
+L 0xAF6A fin_ronda8  Tras el final, otra vez la ronda 1
+L 0xAF72 fin_jefe  El jefe siguiente
+C 0xAF77 tras el septimo, la ronda 8
+L 0xAF80 fin_sigue  Modo 0: a montarla
+L 0xAF85 pierde_nave  Una menos
+C 0xAF8C no quedaban
+C 0xAF94 un jugador
+C 0xAF9C el otro ya ha acabado
+C 0xAF9F le toca al otro
+L 0xAFA2 pierde_nave_sigue  Modo 0
+C 0xAFAB en la ronda 8
+C 0xAFB1 en la ronda, se repite
+C 0xAFB3 en la vuelta de jefes, desde el primero
+L 0xAFB7 pierde_nave_8  Al primero de los siete jefes
+L 0xAFC1 fin_partida  GAME OVER
+C 0xAFC9 un jugador
+C 0xAFD1 el otro ya habia acabado
+C 0xAFD4 le toca al otro
+L 0xAFDC a_la_portada  Sin partida
+L 0xAFF8 cambia_jugador  Cambia los datos de los dos, 323 bytes
+L 0xB003 cambia_byte  Uno
+C 0xB01B de 2 a 3 y de 3 a 2
+L 0xB024 game_over  Letrero, musica 7 y 560 cuadros
+C 0xB035 un jugador
+C 0xB03C el segundo
+L 0xB043 game_over_pinta  En el centro
+C 0xB04C 560 cuadros
+D 0xB06C 0xB0A2 textos_game_over  "GAME OVER", "PLAYER 1 GAME OVER" y "PLAYER 2 GAME OVER"
+F 0xB06C 18
+B 0xB0A2 ===== GRAFICOS DE LA PORTADA Y SPRITES COMUNES =====
+D 0xB0A2 0xB84A portada_letras  Las letras de la portada, de 8 en 8 bytes: alfabeto, SEGA, PONYCA y el titulo. Se copian 2048 bytes, asi que las ultimas se llevan los primeros sprites
+F 0xB0A2 8
+D 0xB84A 0xBA8A sprites_comunes_datos  Sprites 0x14 a 0x5B: llamas, bala, SHOP, SEL, estallido, monedas y anillos
+F 0xB84A 16
+D 0xBA8A 0xBB2A sprites_comunes_2  Sprites 0xEC a 0xFF: EXIT, la nave de la tienda y dos puntos
+F 0xBA8A 16
+D 0xBB2A 0xBE2A portada_pantalla  La portada, 24 filas de 32 letras
+F 0xBB2A 16
+D 0xBE2A 0xBF15 resto_b03  Sin lector: codigo de otro programa (llama a 0x4AD7 y 0x490F como rutinas, que aqui no lo son); el mismo relleno esta en el final del banco 0x0F
+F 0xBE2A 16
+D 0xBF15 0xC000 resto_b03_2  Sin lector: el final de las patas, y 0x60C8 a 0x6104 y los primeros dibujos de disparo de una version anterior, con las variables dos y tres bytes mas abajo
+F 0xBF15 16
+# --- lo que sigue lo pone tools/anota.py ---
+C 0x4010 RSLREG
+C 0x401a EXPTBL
+C 0x4030 ranura_del_cartucho: La ranura de la pagina 1, con la secundaria si la hay
+C 0x4038 el truco de STOP
+C 0x403b veces que se ha pulsado STOP
+C 0x4062 CHGCAP
+C 0x4065 musica_prepara: Todo callado y sin efecto
+C 0x4068 Las que se copian en 0xF3C7
+C 0x406b las direcciones de SCREEN 2 (GRPNAM...)
+C 0x4073 copia de R#1 (RG1SAV)
+C 0x407d INIGRP: SCREEN 2
+C 0x4080 DISSCR: pantalla apagada
+C 0x4083 sprites_comunes: Los dibujos de sprite que valen para todas las rondas
+C 0x4086 graficos_portada: Letras y colores de la portada en los tres tercios
+C 0x4090 FILVRM
+C 0x40a6 destino de H.KEYI
+C 0x40aa bucle: Una vuelta
+C 0x40b7 RDVDP: da por atendida la interrupcion
+C 0x40be Un cuadro de musica y efectos
+C 0x40c4 psg: Registro A del PSG = E
+C 0x40cb psg: Registro A del PSG = E
+C 0x40d2 psg: Registro A del PSG = E
+C 0x40d7 musica_cuadro: Un cuadro
+C 0x40dc SNSMAT
+C 0x40e5 SNSMAT
+C 0x4109 WRTPSG
+C 0x410e RDPSG
+C 0x4117 SNSMAT
+C 0x412a teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x412d partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x4133 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x4138 En partida
+C 0x4141 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x4146 STOP veinte veces en la portada
+C 0x414c STOP veinte veces en la portada
+C 0x4153 1: toca la presentacion
+C 0x4156 portada: ya esta montada
+C 0x4159 portada: que se ha elegido
+C 0x4161 todo el bloque, a cero
+C 0x4164 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x416a veces que se ha pulsado STOP
+C 0x4178 pausa
+C 0x417d armas_cuadro: 60 veces por segundo, solo en la ronda, con el jefe y en la ronda 8
+C 0x4180 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x4188 disparo recien pulsado
+C 0x418d STOP recien pulsado
+C 0x4194 STOP recien pulsado
+C 0x4199 pausa
+C 0x419d STOP recien pulsado
+C 0x41a1 Hasta otro STOP
+C 0x41a4 pausa
+C 0x41a7 STOP recien pulsado
+C 0x41ad SETWRT: direccion de escritura
+C 0x41b0 Bytes del primer trozo en los ocho repartos
+C 0x41b3 turno del reparto de sprites
+C 0x41bd De donde sale el primer trozo
+C 0x41c0 turno del reparto de sprites
+C 0x41cc DE = la entrada de la tabla
+C 0x41d4 Primer trozo
+C 0x41d6 A donde va el segundo trozo en la VRAM
+C 0x41d9 turno del reparto de sprites
+C 0x41e5 DE = la entrada de la tabla
+C 0x41e7 SETWRT: direccion de escritura
+C 0x41ea Bytes del segundo trozo
+C 0x41ed turno del reparto de sprites
+C 0x41f7 De donde sale el segundo trozo
+C 0x41fa turno del reparto de sprites
+C 0x4206 DE = la entrada de la tabla
+C 0x420e Segundo trozo
+C 0x4210 turno del reparto de sprites
+C 0x4214 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x4219 Un paso de la ronda
+C 0x421d El banco 0x0C lleva la tienda
+C 0x4221 modo_ronda8: El banco 0x0D lleva la ronda 8 y el final
+C 0x4226 modo_fin: Se acaba la ronda o se pierde una nave
+C 0x4229 ENASCR: pantalla encendida
+C 0x422f bucle_otra: Otra vuelta
+C 0x4232 1: esta el jefe
+C 0x4236 Con el jefe
+C 0x4238 nave: Un paso de la nave
+C 0x423b decorado: Hacia donde mira la nave y cuando avanza el decorado una letra
+C 0x423e ronda_paso: Un paso de todo lo que no es la nave
+C 0x4241 pinta_puntos: Los puntos de los dos y el record
+C 0x4244 pinta_dinero: El dinero del que juega
+C 0x4247 bucle_otra: Otra vuelta
+C 0x424a la pantalla del jefe esta lista
+C 0x424e Un anillo de la cortina
+C 0x4255 nave: Un paso de la nave
+C 0x4258 decorado: Hacia donde mira la nave y cuando avanza el decorado una letra
+C 0x425b jefe_paso: Un paso de la pelea
+C 0x425e pinta_puntos: Los puntos de los dos y el record
+C 0x4261 pinta_dinero: El dinero del que juega
+C 0x4264 bucle_otra: Otra vuelta
+C 0x4267 cortina: Un anillo cada tres cuadros
+C 0x426a bucle_otra: Otra vuelta
+C 0x4275 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x427d pinta_puntos: Los puntos de los dos y el record
+C 0x4280 pinta_dinero: El dinero del que juega
+C 0x4283 bucle_otra: Otra vuelta
+C 0x4286 calla: Silencio, guardando los registros
+C 0x4289 1: la vuelta final de jefes
+C 0x428d La tienda de antes de la vuelta de jefes
+C 0x428f musica_de_ronda: 2 KB del banco 0x0E o 0x0F a 0xDA00
+C 0x4294 suena: Toca el sonido A guardando los registros
+C 0x429c color del borde y del fondo (BDRCLR)
+C 0x429f CHGCLR: pone el borde
+C 0x42aa culebra de la ronda 8
+C 0x42af Un paso de la ronda 8
+C 0x42b1 nave: Un paso de la nave
+C 0x42b4 decorado: Hacia donde mira la nave y cuando avanza el decorado una letra
+C 0x42c2 fin_de_ronda: Modo 4
+C 0x42c5 bucle: Una vuelta
+C 0x430d Un cuadro
+C 0x4314 LDIRVM
+C 0x431a color del borde y del fondo (BDRCLR)
+C 0x431d CHGCLR: pone el borde
+C 0x4327 FILVRM
+C 0x4332 FILVRM
+C 0x4335 sprite 0: y de la nave
+C 0x4343 Las letras de la portada, de 8 en 8 bytes
+C 0x4349 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x4352 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x435b a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x4369 colores_tiras: Colores en tiras
+C 0x4372 colores_tiras: Colores en tiras
+C 0x437b colores_tiras: Colores en tiras
+C 0x4390 FILVRM
+C 0x439e sprite 0: y de la nave
+C 0x43a6 La distancia en y, de 16 en 16, elige la fila
+C 0x43b0 x de la nave
+C 0x43b8 La distancia en x, de 16 en 16, elige la columna
+C 0x43c7 16 filas
+C 0x43d0 Las cuatro rutinas de cuadrante
+C 0x44fc ronda (0 a 7)
+C 0x4502 El banco de los graficos de cada ronda
+C 0x4506 lo que dice la tabla
+C 0x4510 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x4519 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x4522 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x452b colores_tiras: Colores en tiras
+C 0x4534 colores_tiras: Colores en tiras
+C 0x453d colores_tiras: Colores en tiras
+C 0x4556 FILVRM
+C 0x4562 LDIRVM
+C 0x456e LDIRVM
+C 0x4572 cortina: cuadros
+C 0x4576 cortina: cuadros
+C 0x457d cortina: cuadros
+C 0x4580 cortina: fase
+C 0x4584 Fase 1
+C 0x4589 sprite 2: las bombas
+C 0x4599 espera: HL cuadros parado
+C 0x459e color del borde y del fondo (BDRCLR)
+C 0x45a1 CHGCLR: pone el borde
+C 0x45a7 cortina: lado de arriba
+C 0x45ad cortina: lado de abajo
+C 0x45b3 cortina: lado izquierdo
+C 0x45b9 cortina: lado derecho
+C 0x45be cortina: fase
+C 0x45c3 cortina_abre: Fase 2
+C 0x45c6 cortina: lado de arriba
+C 0x45c9 cortina: anillo
+C 0x45d1 cortina: largo
+C 0x45d9 FILVRM
+C 0x45dc cortina: lado de arriba
+C 0x45e3 cortina: lado de arriba
+C 0x45e6 cortina: lado de abajo
+C 0x45e9 cortina: largo
+C 0x45f1 FILVRM
+C 0x45f4 cortina: lado de abajo
+C 0x45fb cortina: lado de abajo
+C 0x45fe cortina: lado izquierdo
+C 0x4601 cortina: anillo
+C 0x4609 cortina: largo
+C 0x4614 FILVRM
+C 0x461f cortina: lado izquierdo
+C 0x4626 cortina: lado izquierdo
+C 0x4629 cortina: lado derecho
+C 0x462c cortina: largo
+C 0x4637 FILVRM
+C 0x4642 cortina: lado derecho
+C 0x4649 cortina: lado derecho
+C 0x464c cortina: anillo
+C 0x4650 cortina: anillo
+C 0x4658 cortina: fase
+C 0x4664 cortina: lado de arriba
+C 0x466a cortina: lado de abajo
+C 0x4670 cortina: lado izquierdo
+C 0x4676 cortina: lado derecho
+C 0x4679 ronda (0 a 7)
+C 0x467f La letra lisa del fondo del jefe en cada ronda
+C 0x4684 cortina: letra
+C 0x4688 cortina: anillo
+C 0x468d cortina: fase
+C 0x4690 cortina: lado de arriba
+C 0x4693 cortina: anillo
+C 0x4699 cortina: largo
+C 0x469f cortina: letra
+C 0x46a2 FILVRM
+C 0x46a5 cortina: lado de arriba
+C 0x46ac cortina: lado de arriba
+C 0x46af cortina: lado de abajo
+C 0x46b2 cortina: largo
+C 0x46b8 cortina: letra
+C 0x46bb FILVRM
+C 0x46be cortina: lado de abajo
+C 0x46c5 cortina: lado de abajo
+C 0x46c8 cortina: lado izquierdo
+C 0x46cb cortina: anillo
+C 0x46d1 cortina: largo
+C 0x46d9 cortina: letra
+C 0x46dd FILVRM
+C 0x46e8 cortina: lado izquierdo
+C 0x46ef cortina: lado izquierdo
+C 0x46f2 cortina: lado derecho
+C 0x46f5 cortina: largo
+C 0x46fd cortina: letra
+C 0x4701 FILVRM
+C 0x470c cortina: lado derecho
+C 0x4713 cortina: lado derecho
+C 0x4716 cortina: anillo
+C 0x471a cortina: anillo
+C 0x4720 cortina: fase
+C 0x4723 cortina: cuadros
+C 0x472d ronda (0 a 7)
+C 0x4733 El color del borde con el jefe
+C 0x4738 color del borde y del fondo (BDRCLR)
+C 0x473b CHGCLR: pone el borde
+C 0x473e ronda (0 a 7)
+C 0x4749 la tienda, o el dibujo del jefe
+C 0x4759 espera: HL cuadros parado
+C 0x4763 suena: Toca el sonido A guardando los registros
+C 0x4779 1: la musica calla
+C 0x477d efecto: 1 empieza, 2 suena
+C 0x4780 volumenes_a_cero: Tambien deja abiertos los tres tonos y el ruido de C
+C 0x4784 cuadros de la nota
+C 0x4787 marca de la musica: 1 se acaba, 2 vuelve
+C 0x478a la musica se ha acabado
+C 0x478e efecto: 1 empieza, 2 suena
+C 0x4799 efecto_cuadro: Tres bytes por cuadro para el canal C
+C 0x479c 1: la musica calla
+C 0x47a2 musica_nota: Cada tantos cuadros, nota nueva
+C 0x47ac marca_acaba: Este es el ultimo patron
+C 0x47b1 marca_vuelve: Tras este patron, desde el principio
+C 0x47b4 la musica se ha acabado
+C 0x47ba marca de la musica: 1 se acaba, 2 vuelve
+C 0x47c7 psg: Registro A del PSG = E
+C 0x47ce psg: Registro A del PSG = E
+C 0x47d3 marca de la musica: 1 se acaba, 2 vuelve
+C 0x47d9 marca de la musica: 1 se acaba, 2 vuelve
+C 0x47dd cuadros de la nota
+C 0x47e1 cuadros de la nota
+C 0x47e4 cuadros por nota
+C 0x47ea volumenes: El paso siguiente de las tres curvas
+C 0x47ee cuadros de la nota
+C 0x47f1 voz_a: Nota del canal A
+C 0x47f4 voz_b: Nota del canal B
+C 0x47f7 voz_c: Ritmo en el canal C
+C 0x47fa 1: la musica calla
+C 0x4802 patron del canal A
+C 0x4806 patron del canal A
+C 0x480f Patron siguiente, vuelta al principio o final
+C 0x4814 psg: Registro A del PSG = E
+C 0x4817 patron del canal A
+C 0x481b patron del canal A
+C 0x4821 psg: Registro A del PSG = E
+C 0x4827 marca de la musica: 1 se acaba, 2 vuelve
+C 0x482c Patron siguiente
+C 0x4832 musica_vuelve: La parte que se repite es el sonido siguiente
+C 0x483a la musica se ha acabado
+C 0x483e patron_a: El patron siguiente del canal A
+C 0x4844 musica que suena
+C 0x4855 volumen del canal A de la musica
+C 0x485a volumen A de la musica 3
+C 0x485f volumen A de la musica 5
+C 0x4864 volumen A de la musica 7
+C 0x487c sonidos comunes
+C 0x488e volumen del canal A
+C 0x4892 patron del canal B
+C 0x4896 patron del canal B
+C 0x48a4 psg: Registro A del PSG = E
+C 0x48a7 patron del canal B
+C 0x48ab patron del canal B
+C 0x48b1 psg: Registro A del PSG = E
+C 0x48b7 patron_b: El patron siguiente del canal B
+C 0x48bd musica que suena
+C 0x48ce volumen del canal B de la musica
+C 0x48d3 volumen B de la musica 3
+C 0x48d8 volumen B de la musica 5
+C 0x48dd volumen B de la musica 7
+C 0x48f5 sonidos comunes
+C 0x4907 volumen del canal B
+C 0x490b hay ritmo
+C 0x4910 patron del canal C
+C 0x4914 patron del canal C
+C 0x491d Patron siguiente
+C 0x4923 psg: Registro A del PSG = E
+C 0x4926 musica que suena
+C 0x4937 volumen del canal C de la musica
+C 0x493c volumen C de la musica 3
+C 0x4941 volumen C de la musica 5
+C 0x4946 volumen C de la musica 7
+C 0x495e sonidos comunes
+C 0x4970 volumen del canal C
+C 0x4974 patron_c: El patron siguiente del ritmo
+C 0x4977 voz_c: Ritmo en el canal C
+C 0x497b marca de la musica: 1 se acaba, 2 vuelve
+C 0x497e musica que suena
+C 0x4982 suena_reparte: Que se pide
+C 0x498c calla_ya: Los tres volumenes a 0 y las curvas acabadas
+C 0x4998 marca de la musica: 1 se acaba, 2 vuelve
+C 0x499b la musica se ha acabado
+C 0x49a2 psg: Registro A del PSG = E
+C 0x49a9 psg: Registro A del PSG = E
+C 0x49b0 psg: Registro A del PSG = E
+C 0x49b3 volumenes_a_cero: Tambien deja abiertos los tres tonos y el ruido de C
+C 0x49b8 1: la musica calla
+C 0x49bb Una curva de volumen acabada
+C 0x49be volumen del canal A
+C 0x49c1 volumen del canal B
+C 0x49c4 volumen del canal C
+C 0x49ce psg: Registro A del PSG = E
+C 0x49d5 psg: Registro A del PSG = E
+C 0x49dc psg: Registro A del PSG = E
+C 0x49e3 psg: Registro A del PSG = E
+C 0x49e6 orden de patrones del canal A
+C 0x49ea orden de patrones del canal A
+C 0x49f3 48 rutinas, una por patron del canal A
+C 0x49f9 DE = la entrada de la tabla
+C 0x4a5f patron_a_pon: Por ahi sigue el canal A
+C 0x4a65 patron_a_pon: Por ahi sigue el canal A
+C 0x4a6b patron_a_pon: Por ahi sigue el canal A
+C 0x4a71 patron_a_pon: Por ahi sigue el canal A
+C 0x4a77 patron_a_pon: Por ahi sigue el canal A
+C 0x4a7d patron_a_pon: Por ahi sigue el canal A
+C 0x4a83 patron_a_pon: Por ahi sigue el canal A
+C 0x4a89 patron_a_pon: Por ahi sigue el canal A
+C 0x4a8f patron_a_pon: Por ahi sigue el canal A
+C 0x4a95 patron_a_pon: Por ahi sigue el canal A
+C 0x4a9b patron_a_pon: Por ahi sigue el canal A
+C 0x4aa1 patron_a_pon: Por ahi sigue el canal A
+C 0x4aa7 patron_a_pon: Por ahi sigue el canal A
+C 0x4aad patron_a_pon: Por ahi sigue el canal A
+C 0x4ab3 patron_a_pon: Por ahi sigue el canal A
+C 0x4ab9 patron_a_pon: Por ahi sigue el canal A
+C 0x4abf patron_a_pon: Por ahi sigue el canal A
+C 0x4ac5 patron_a_pon: Por ahi sigue el canal A
+C 0x4acb patron_a_pon: Por ahi sigue el canal A
+C 0x4ad1 patron_a_pon: Por ahi sigue el canal A
+C 0x4ad7 patron_a_pon: Por ahi sigue el canal A
+C 0x4add patron_a_pon: Por ahi sigue el canal A
+C 0x4ae3 patron_a_pon: Por ahi sigue el canal A
+C 0x4ae9 patron_a_pon: Por ahi sigue el canal A
+C 0x4aef patron_a_pon: Por ahi sigue el canal A
+C 0x4af5 patron_a_pon: Por ahi sigue el canal A
+C 0x4afb patron_a_pon: Por ahi sigue el canal A
+C 0x4b01 patron_a_pon: Por ahi sigue el canal A
+C 0x4b07 patron_a_pon: Por ahi sigue el canal A
+C 0x4b0d patron_a_pon: Por ahi sigue el canal A
+C 0x4b13 patron_a_pon: Por ahi sigue el canal A
+C 0x4b19 patron_a_pon: Por ahi sigue el canal A
+C 0x4b1f patron_a_pon: Por ahi sigue el canal A
+C 0x4b25 patron_a_pon: Por ahi sigue el canal A
+C 0x4b2b patron_a_pon: Por ahi sigue el canal A
+C 0x4b6f patron del canal A
+C 0x4b73 orden de patrones del canal B
+C 0x4b77 orden de patrones del canal B
+C 0x4b80 37 rutinas, una por patron del canal B
+C 0x4b86 DE = la entrada de la tabla
+C 0x4bd6 patron_b_pon: Por ahi sigue el canal B
+C 0x4bdc patron_b_pon: Por ahi sigue el canal B
+C 0x4be2 patron_b_pon: Por ahi sigue el canal B
+C 0x4be8 patron_b_pon: Por ahi sigue el canal B
+C 0x4bee patron_b_pon: Por ahi sigue el canal B
+C 0x4bf4 patron_b_pon: Por ahi sigue el canal B
+C 0x4bfa patron_b_pon: Por ahi sigue el canal B
+C 0x4c00 patron_b_pon: Por ahi sigue el canal B
+C 0x4c06 patron_b_pon: Por ahi sigue el canal B
+C 0x4c0c patron_b_pon: Por ahi sigue el canal B
+C 0x4c12 patron_b_pon: Por ahi sigue el canal B
+C 0x4c18 patron_b_pon: Por ahi sigue el canal B
+C 0x4c1e patron_b_pon: Por ahi sigue el canal B
+C 0x4c99 patron del canal B
+C 0x4c9d orden de patrones del canal C
+C 0x4ca1 orden de patrones del canal C
+C 0x4caa 9 rutinas, una por patron del ritmo
+C 0x4cb0 DE = la entrada de la tabla
+C 0x4cf0 patron del canal C
+C 0x4cf4 volumen del canal A
+C 0x4cfa Canal B
+C 0x4cfd volumen del canal A
+C 0x4d04 psg: Registro A del PSG = E
+C 0x4d07 volumen del canal B
+C 0x4d0d Canal C, si no lo tiene un efecto
+C 0x4d10 volumen del canal B
+C 0x4d17 psg: Registro A del PSG = E
+C 0x4d1a volumen del canal C
+C 0x4d22 volumen del canal C
+C 0x4d25 efecto: 1 empieza, 2 suena
+C 0x4d40 suena_ya: Apunta la musica y reparte
+C 0x4d4f musica que suena
+C 0x4d81 efecto_0: 9
+C 0x4d86 efecto_1: 0x0A
+C 0x4d8b efecto_2: 0x0B
+C 0x4d90 efecto_3: 0x0C
+C 0x4d95 efecto_4: 0x0D
+C 0x4d9a efecto_5: 0x0E
+C 0x4d9f efecto_6: 0x0F
+C 0x4da4 efecto_7: 0x10
+C 0x4da9 efecto_8: 0x11
+C 0x4dae efecto_9: 0x12
+C 0x4db3 efecto_10: 0x13
+C 0x4db8 efecto_11: 0x14
+C 0x4dbd efecto_12: 0x15
+C 0x4dc2 efecto_13: 0x16
+C 0x4dc6 la musica de la ronda
+C 0x4dcf lista_a: Lista de patrones del canal A
+C 0x4dd5 lista_b: Lista de patrones del canal B
+C 0x4ddb lista_c: Lista del ritmo
+C 0x4dde musica_arranca: La primera nota sale en el cuadro siguiente
+C 0x4de4 lista_a: Lista de patrones del canal A
+C 0x4dea lista_b: Lista de patrones del canal B
+C 0x4df0 lista_c: Lista del ritmo
+C 0x4df3 musicas comunes
+C 0x4df6 cuadros por nota
+C 0x4dfc lista_a: Lista de patrones del canal A
+C 0x4e02 lista_b: Lista de patrones del canal B
+C 0x4e08 lista_c: Lista del ritmo
+C 0x4e0b musica_arranca: La primera nota sale en el cuadro siguiente
+C 0x4e11 lista_a: Lista de patrones del canal A
+C 0x4e17 lista_b: Lista de patrones del canal B
+C 0x4e1a cuadros por nota de la musica 5
+C 0x4e1d lista_c: Lista del ritmo
+C 0x4e20 cuadros por nota de la musica 5
+C 0x4e23 cuadros por nota
+C 0x4e29 lista_a: Lista de patrones del canal A
+C 0x4e2f lista_b: Lista de patrones del canal B
+C 0x4e35 lista_c: Lista del ritmo
+C 0x4e38 musica_arranca: La primera nota sale en el cuadro siguiente
+C 0x4e3e lista_a: Lista de patrones del canal A
+C 0x4e44 lista_b: Lista de patrones del canal B
+C 0x4e4d cuadros por nota de la musica 7
+C 0x4e50 cuadros por nota
+C 0x4e56 lista_a: Lista de patrones del canal A
+C 0x4e5c lista_b: Lista de patrones del canal B
+C 0x4e62 lista_c: Lista del ritmo
+C 0x4e6b lista_a: Lista de patrones del canal A
+C 0x4e71 lista_b: Lista de patrones del canal B
+C 0x4e7a orden de patrones del canal A
+C 0x4e7d patron_a: El patron siguiente del canal A
+C 0x4e80 orden de patrones del canal B
+C 0x4e83 patron_b: El patron siguiente del canal B
+C 0x4e88 hay ritmo
+C 0x4e8b orden de patrones del canal C
+C 0x4e8e patron_c: El patron siguiente del ritmo
+C 0x4e91 cuadros por nota
+C 0x4e95 cuadros de la nota
+C 0x4e9a 1: la musica calla
+C 0x4ed6 numero del efecto
+C 0x4edb efecto acabado
+C 0x4ee0 efecto: 1 empieza, 2 suena
+C 0x4ee4 efecto: 1 empieza, 2 suena
+C 0x4eef por donde va el efecto
+C 0x4efe psg: Registro A del PSG = E
+C 0x4f07 psg: Registro A del PSG = E
+C 0x4f10 psg: Registro A del PSG = E
+C 0x4f19 por donde va el efecto
+C 0x4f20 efecto: 1 empieza, 2 suena
+C 0x4f23 numero del efecto
+C 0x4f28 Efecto 0
+C 0x4fa3 por donde va el efecto
+C 0x4fa8 efecto: 1 empieza, 2 suena
+C 0x4fab efecto acabado
+C 0x4fb2 psg: Registro A del PSG = E
+C 0x4fb5 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x4fbc 1: toca la presentacion
+C 0x4fc3 portada: ya se ha preparado
+C 0x4fcb portada: ya se ha preparado
+C 0x4fcf el disparo corta la presentacion
+C 0x4fd5 graficos_portada: Letras y colores de la portada en los tres tercios
+C 0x4fd8 sprites_comunes: Los dibujos de sprite que valen para todas las rondas
+C 0x4fdb pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0x4fde mapa de la ronda
+C 0x4ff3 presentacion, texto
+C 0x4ff9 de HL a DE, entero
+C 0x5003 presentacion, texto
+C 0x5009 de HL a DE, entero
+C 0x5010 portada: ya esta montada
+C 0x5014 Lo que se eligio, o moverse entre las dos lineas
+C 0x5018 portada: ya esta montada
+C 0x501d color de la nave
+C 0x5020 portada: ya esta la pantalla
+C 0x5028 portada: ya esta la pantalla
+C 0x5034 LDIRVM
+C 0x503f WRTVRM: una letra
+C 0x5047 WRTVRM: una letra
+C 0x504f WRTVRM: una letra
+C 0x5055 sprite 0: y de la nave
+C 0x505b de HL a DE, entero
+C 0x505d portada: que se ha elegido
+C 0x506f teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x507c lo que dice la tabla
+C 0x507e sprite 0: y de la nave
+C 0x5084 Segunda linea
+C 0x508c La moneda, en su linea
+C 0x5090 sprite 0: y de la nave
+C 0x5093 portada: y del cursor
+C 0x5096 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x509b Se empieza con la linea en que esta la moneda
+C 0x50a1 portada: cuadros sin tocar nada
+C 0x50ad portada: ya esta montada
+C 0x50b0 portada: cuadros sin tocar nada
+C 0x50b5 portada: que se ha elegido
+C 0x50ba el disparo corta la presentacion
+C 0x50c0 portada: ya esta montada
+C 0x50c3 portada: cuadros sin tocar nada
+C 0x50c6 portada: y del cursor
+C 0x50c9 portada: que se ha elegido
+C 0x50cf partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x50d5 espera: HL cuadros parado
+C 0x50da 1: toca la presentacion
+C 0x50dd presentacion: en marcha
+C 0x50e0 presentacion: por donde va
+C 0x50ea presentacion: El texto sube una fila cada 30 vueltas
+C 0x50ef partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x50f6 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x50f9 puntos del jugador 1
+C 0x5106 naves de reserva
+C 0x5109 ronda (0 a 7)
+C 0x5116 naves de reserva
+C 0x5119 los datos del otro jugador
+C 0x511c las 12 fichas de la tienda
+C 0x5123 la tienda del otro jugador
+C 0x512a Lo que se tiene al empezar
+C 0x512d objetos que se tienen (14)
+C 0x5135 Lo que se tiene al empezar
+C 0x5138 objetos del otro jugador
+C 0x513e de HL a DE, entero
+C 0x5141 contador del bucle
+C 0x5144 Nueve blancos, "1 PLAYER" y "2 PLAYERS"
+C 0x5147 contador del bucle
+C 0x514c La fila de cada linea
+C 0x5152 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x5157 La fila de cada linea
+C 0x5160 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x5165 Nueve letras
+C 0x516e LDIRVM
+C 0x5174 espera: HL cuadros parado
+C 0x5177 contador del bucle
+C 0x517e La linea elegida parpadea 16 veces, 6 cuadros cada una
+C 0x5184 espera: HL cuadros parado
+C 0x518c graficos_portada: Letras y colores de la portada en los tres tercios
+C 0x518f sprites_comunes: Los dibujos de sprite que valen para todas las rondas
+C 0x5197 CHGCLR: pone el borde
+C 0x519a ha caido la nave
+C 0x51ad todo el bloque, a cero
+C 0x51af sprite 0: y de la nave
+C 0x51b2 x de la nave
+C 0x51bb todo el bloque, a cero
+C 0x51c0 pierde_todo: Motor, arma y bomba, los del principio, y las doce piezas otra vez a la venta
+C 0x51cf todo el bloque, a cero
+C 0x51d1 sprite 0: y de la nave
+C 0x51d4 x de la nave
+C 0x51dd todo el bloque, a cero
+C 0x51df el truco de STOP
+C 0x51e3 "PLAYER n START"
+C 0x51e7 ronda (0 a 7)
+C 0x51eb hay un globo volando
+C 0x51ee el primer globo de la ronda ya se ha probado
+C 0x51f1 sonidos_a_ram: Bancos 6 y 7
+C 0x51f4 pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0x51f7 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x51fe "PLAYER 1 START" y "PLAYER 2 START"
+C 0x5201 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x5206 Quien juega
+C 0x5212 LDIRVM
+C 0x5218 espera: HL cuadros parado
+C 0x521b pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0x521e tienda_a_ram: Las dos mitades de la tienda, de los bancos 4 y 5
+C 0x5221 graficos_ronda: Sprites, letras y colores de la ronda
+C 0x5224 mapa_a_ram: El mapa de la ronda, 22 filas de 128 letras, a 0xC000
+C 0x5227 bases_prepara: Las seis fichas, del banco de la ronda
+C 0x522a 1: la vuelta final de jefes
+C 0x522e Modo 1, nave en juego y mirando a la derecha
+C 0x5230 borde_ronda: El color de la ronda para borde y fondo
+C 0x5233 marcador: Las dos filas de arriba
+C 0x523b modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x523e marcador de partida (0, el de la portada)
+C 0x5243 ficha de la nave
+C 0x5246 hacia donde corre el decorado
+C 0x5249 hacia donde mira la nave: 1, a la derecha
+C 0x524c 1: la vuelta final de jefes
+C 0x5250 La musica de la ronda
+C 0x5254 1: esta el jefe
+C 0x5257 1: la vuelta final de jefes
+C 0x525b Borra del mapa las bases ya destruidas
+C 0x525f suena: Toca el sonido A guardando los registros
+C 0x5262 borra_destruidas: Las bases que ya cayeron no vuelven tras perder una nave
+C 0x5266 ha caido la nave
+C 0x5269 1: la vuelta final de jefes
+C 0x526d Antes del primer jefe de la vuelta final, a la tienda
+C 0x526f ronda (0 a 7)
+C 0x5277 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x527c 1: esta el jefe
+C 0x5281 el truco de STOP
+C 0x5285 Deja puesto el banco 0x0D
+C 0x528a culebra de la ronda 8
+C 0x5293 ronda (0 a 7)
+C 0x529e tienda: 0 comprar, 1 elegir piezas
+C 0x52a1 tienda: 0 montar, 1 dentro, 2 salir
+C 0x52ad sonidos comunes
+C 0x52b3 de HL a DE, entero
+C 0x52bd musicas comunes
+C 0x52c3 de HL a DE, entero
+C 0x52cd tiempo que le queda al arma (BCD)
+C 0x52d0 cuenta de 28 para el tiempo del arma
+C 0x52d3 bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x52d6 arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0x52d9 motor (0 a 4)
+C 0x52de las 12 fichas de la tienda
+C 0x52e5 queda a la venta
+C 0x52e9 cuantos se llevan
+C 0x52f4 objetos que se tienen (14)
+C 0x52fa de HL a DE, entero
+C 0x530b ronda (0 a 7)
+C 0x5311 1: la vuelta final de jefes
+C 0x5316 1: esta el jefe
+C 0x5321 contador del bucle
+C 0x5324 las 6 bases (10 bytes cada una)
+C 0x5328 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x532c La siguiente
+C 0x532f borra_base: Tapa la base con la letra del cielo
+C 0x5337 contador del bucle
+C 0x533e Seis bases
+C 0x5342 ronda (0 a 7)
+C 0x5349 Alto y ancho en letras de las bases de cada ronda
+C 0x5353 donde esta en el mapa
+C 0x5358 letra que la borra
+C 0x5366 Una fila
+C 0x5377 ronda (0 a 7)
+C 0x537d En que banco esta
+C 0x5385 ronda (0 a 7)
+C 0x538c Donde empieza la musica de cada ronda en su banco
+C 0x5392 DE = la entrada de la tabla
+C 0x5394 la musica de la ronda
+C 0x539a de HL a DE, entero
+C 0x539c ronda (0 a 7)
+C 0x53a2 Otra vez el banco de cada ronda
+C 0x53c3 presentacion: en marcha
+C 0x53cd presentacion: por donde va
+C 0x53d0 presentacion: por donde va
+C 0x53d9 LDIRVM
+C 0x53dc presentacion: cuadros
+C 0x53e0 presentacion: cuadros
+C 0x53e8 presentacion: cuadros
+C 0x53ed presentacion: en marcha
+C 0x53f0 presentacion: filas
+C 0x53f4 presentacion: filas
+C 0x53f9 Dos segundos quieta y a la portada
+C 0x53fc presentacion: por donde va
+C 0x5403 presentacion: por donde va
+C 0x5409 presentacion: acabada
+C 0x540f espera: HL cuadros parado
+C 0x5412 portada: ya esta montada
+C 0x5415 portada: que se ha elegido
+C 0x5420 1: toca la presentacion
+C 0x5432 de HL a DE, entero
+C 0x5442 de HL a DE, entero
+C 0x544c Doce piezas
+C 0x54f0 ronda (0 a 7)
+C 0x54f6 Color del borde y del fondo de cada ronda
+C 0x54fa lo que dice la tabla
+C 0x54fb color del borde y del fondo (BDRCLR)
+C 0x54fe CHGCLR: pone el borde
+C 0x550a FILVRM
+C 0x550d ronda (0 a 7)
+C 0x5513 marcador_fijo: Lo que no cambia
+C 0x5516 pinta_reserva: Las naves de reserva
+C 0x5519 pinta_ronda: El numero de ronda
+C 0x551c pinta_equipo: El nombre de la bomba y del arma en el marcador
+C 0x5528 ronda (0 a 7)
+C 0x552e Otra vez el banco de cada ronda
+C 0x5532 lo que dice la tabla
+C 0x553f LDIRVM
+C 0x5548 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x5551 a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x555a a_vram_2k: 2048 bytes de HL a la VRAM DE
+C 0x5563 colores_tiras: Colores en tiras
+C 0x556c colores_tiras: Colores en tiras
+C 0x5575 colores_tiras: Colores en tiras
+C 0x5581 "RD
+C 0x558a LDIRVM
+C 0x5592 WRTVRM: una letra
+C 0x559a WRTVRM: una letra
+C 0x55a2 WRTVRM: una letra
+C 0x55a8 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x55ad Tres letras
+C 0x55b8 LDIRVM
+C 0x55c5 naves de reserva
+C 0x55ca Seis letras, una nave por cada una que queda
+C 0x55d2 Las siete listas de las naves de reserva
+C 0x55d8 DE = la entrada de la tabla
+C 0x55e0 LDIRVM
+C 0x55e4 bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x55eb Nombres de las bombas en el marcador
+C 0x55f1 DE = la entrada de la tabla
+C 0x55f9 LDIRVM
+C 0x55fc arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0x5603 Nombres de las armas en el marcador
+C 0x5609 DE = la entrada de la tabla
+C 0x5611 LDIRVM
+C 0x5615 ronda (0 a 7)
+C 0x561d WRTVRM: una letra
+C 0x5621 dinero del jugador 2
+C 0x5624 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x562b dinero del jugador 1
+C 0x562e cifras de los puntos 1
+C 0x5631 bcd_a_letras: Tres bytes BCD
+C 0x5634 cifras de los puntos 1
+C 0x563a cifras de los puntos 1
+C 0x5643 LDIRVM
+C 0x5658 Diez cantidades de dinero en BCD, sin el cero final
+C 0x5663 Devuelve los registros
+C 0x5666 dinero del jugador 2
+C 0x566b Al del que juega
+C 0x566e dinero del jugador 1
+C 0x5671 suma_bcd
+C 0x569b cifras de los puntos 1
+C 0x569e puntos del jugador 1
+C 0x56a1 bcd_a_letras: Tres bytes BCD
+C 0x56a4 cifras de los puntos 1
+C 0x56a7 quita_ceros: Los ceros de delante, en blanco
+C 0x56aa cifras de los puntos 2
+C 0x56ad puntos del jugador 2
+C 0x56b0 bcd_a_letras: Tres bytes BCD
+C 0x56b3 cifras de los puntos 2
+C 0x56b6 quita_ceros: Los ceros de delante, en blanco
+C 0x56b9 cifras del record
+C 0x56bc record
+C 0x56bf bcd_a_letras: Tres bytes BCD
+C 0x56c2 cifras del record
+C 0x56c5 quita_ceros: Los ceros de delante, en blanco
+C 0x56c8 marcador de partida (0, el de la portada)
+C 0x56cd Los del que juega, arriba a la izquierda
+C 0x56d9 LDIRVM
+C 0x56dc cifras de los puntos 2
+C 0x56e5 LDIRVM
+C 0x56e8 cifras del record
+C 0x56f1 LDIRVM
+C 0x56f5 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x56fa El segundo jugador
+C 0x56fc cifras de los puntos 1
+C 0x5705 LDIRVM
+C 0x5709 cifras de los puntos 2
+C 0x5712 LDIRVM
+C 0x5750 Seis cantidades en BCD, sin el cero final
+C 0x5757 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x5761 Los del segundo jugador
+C 0x5764 puntos del jugador 1
+C 0x5767 suma_bcd
+C 0x576d puntos del jugador 2
+C 0x5770 suma_bcd
+C 0x5776 record
+C 0x577a suma en BCD
+C 0x5783 Devuelve los registros
+C 0x5789 suma en BCD
+C 0x5792 Devuelve los registros
+C 0x5798 suma en BCD
+C 0x579e Devuelve los registros
+C 0x57a1 record
+C 0x57a4 suma en BCD
+C 0x57aa de HL a DE, entero
+C 0x57c7 suma en BCD
+C 0x57cd de HL a DE, entero
+C 0x57cf suma en BCD
+C 0x57d6 suma en BCD
+C 0x57d9 suma en BCD
+C 0x57e0 suma en BCD
+C 0x57e3 suma en BCD
+C 0x57ea suma en BCD
+C 0x57f6 ronda (0 a 7)
+C 0x57ff mapa de la ronda
+C 0x5805 de HL a DE, entero
+C 0x58cc nave: 0 colocar, 1 volando, 2 estallando
+C 0x58d3 dibujo_bomba: El dibujo de la bomba, al hueco 0x10
+C 0x58d6 dibujo_disparo: El dibujo del disparo, al hueco 0x0C
+C 0x58d9 efecto_pendiente: Toca el efecto que dejo la interrupcion
+C 0x58dc cascadas: Ronda 7
+C 0x58df motor (0 a 4)
+C 0x58e2 motor de la nave
+C 0x58e5 ficha de la nave
+C 0x58e9 sprite 0: y de la nave
+C 0x58ed la nave esta en juego
+C 0x58f2 estado: 0 colocar, 1 volando, 2 estallando
+C 0x5907 patron
+C 0x590f x de las patas
+C 0x5913 patron de las patas
+C 0x591a ronda (0 a 7)
+C 0x5923 lo que dice la tabla
+C 0x5924 color
+C 0x5929 color de las patas
+C 0x5933 nave_patrones: H, cuerpo, y L, patas
+C 0x593e nave_teclas: Un paso cada dos vueltas, segun las direcciones y el motor
+C 0x5941 nave_limites: Hasta donde llega
+C 0x5944 nave_dibujo: El dibujo
+C 0x5948 la nave ya ha estallado
+C 0x594f calla: Silencio, guardando los registros
+C 0x5952 trozos_prepara: Copia la tabla de los trozos y apunta donde estaba la nave
+C 0x5957 suena: Toca el sonido A guardando los registros
+C 0x595f los 32 trozos de la nave
+C 0x5963 sprite 0: y de la nave
+C 0x5969 trozo: 0 espera, 1 vuela, 2 a borrar, 3 borrado
+C 0x596e trozo_vuela: Un paso cada dos cuadros
+C 0x5973 trozo_borra: Fuera de la pantalla, y uno mas acabado
+C 0x5978 trozo_sigue: El siguiente
+C 0x597e trozo_sigue: El siguiente
+C 0x5984 direccion (0 a 15)
+C 0x598d y del estallido
+C 0x5991 y
+C 0x5995 x del estallido
+C 0x5999 x
+C 0x599c patron
+C 0x59a3 ronda (0 a 7)
+C 0x59aa lo que dice la tabla
+C 0x59ab color
+C 0x59ae trozo: 0 espera, 1 vuela, 2 a borrar, 3 borrado
+C 0x59b2 trozo_sigue: El siguiente
+C 0x59b5 cuadros del paso
+C 0x59b8 trozo_sigue: El siguiente
+C 0x59bb cuadros del paso
+C 0x59bf trozos_paso
+C 0x59c2 direccion (0 a 15)
+C 0x59cb y
+C 0x59cf y
+C 0x59d4 A borrar
+C 0x59d9 A borrar
+C 0x59dd x
+C 0x59e1 x
+C 0x59e6 A borrar
+C 0x59ec El siguiente
+C 0x59ef trozo: 0 espera, 1 vuela, 2 a borrar, 3 borrado
+C 0x59f6 y
+C 0x59fa trozos apagados
+C 0x59fe trozos apagados
+C 0x5a01 trozo: 0 espera, 1 vuela, 2 a borrar, 3 borrado
+C 0x5a10 trozo: Segun su estado
+C 0x5a13 trozos apagados
+C 0x5a18 Devuelve los registros
+C 0x5a1d la nave ya ha estallado
+C 0x5a20 nave: 0 colocar, 1 volando, 2 estallando
+C 0x5a23 trozos apagados
+C 0x5a28 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x5a36 Los 32 trozos
+C 0x5a39 los 32 trozos de la nave
+C 0x5a43 la nave ya ha estallado
+C 0x5a46 sprite 0: y de la nave
+C 0x5a49 y del estallido
+C 0x5a4c x de la nave
+C 0x5a4f x del estallido
+C 0x5a53 cuadros del paso
+C 0x5a56 cuadros del paso
+C 0x5a5c cuadros del paso
+C 0x5a60 vuelve al centro
+C 0x5a64 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x5a6a teclas del paso anterior
+C 0x5a73 Sigue pulsada
+C 0x5a75 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x5a7b teclas del paso anterior
+C 0x5a86 el decorado corre a medio gas
+C 0x5a8c el decorado corre a medio gas
+C 0x5a90 La tabla del motor
+C 0x5a92 hacia donde mira la nave: 1, a la derecha
+C 0x5a9e vuelve al centro
+C 0x5aa1 paso hacia el centro
+C 0x5aa4 motor
+C 0x5aab Una tabla por motor
+C 0x5ab4 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x5abe y
+C 0x5ac5 y de las patas
+C 0x5acd 1: esta el jefe
+C 0x5ad3 vuelve al centro
+C 0x5ad9 x
+C 0x5add x
+C 0x5ae0 x de las patas
+C 0x5ae4 x de las patas
+C 0x5ae9 paso hacia el centro
+C 0x5aec x
+C 0x5aef x
+C 0x5af2 paso hacia el centro
+C 0x5af5 x de las patas
+C 0x5af8 x de las patas
+C 0x5afb teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x5afe teclas del paso anterior
+C 0x5b02 1: esta el jefe
+C 0x5b09 x
+C 0x5b0e Lado izquierdo del jefe
+C 0x5b11 x
+C 0x5b15 x de las patas
+C 0x5b1b nave_alto: Y de arriba abajo
+C 0x5b1e x
+C 0x5b22 x de las patas
+C 0x5b28 x
+C 0x5b2d Llego al borde izquierdo del centro
+C 0x5b30 y
+C 0x5b35 Llego al borde derecho del centro
+C 0x5b38 hacia donde mira la nave: 1, a la derecha
+C 0x5b3c Llego al borde derecho del centro
+C 0x5b41 la nave anda por el suelo: el decorado espera
+C 0x5b44 hacia donde mira la nave: 1, a la derecha
+C 0x5b48 x = 0xA8
+C 0x5b4e x
+C 0x5b52 x de las patas
+C 0x5b56 x
+C 0x5b5b Y de arriba abajo
+C 0x5b5d y
+C 0x5b62 Mirando a la izquierda
+C 0x5b65 hacia donde mira la nave: 1, a la derecha
+C 0x5b69 Mirando a la izquierda
+C 0x5b6e la nave anda por el suelo: el decorado espera
+C 0x5b71 hacia donde mira la nave: 1, a la derecha
+C 0x5b75 x = 0x48
+C 0x5b77 el decorado corre a medio gas
+C 0x5b7b x
+C 0x5b7f x de las patas
+C 0x5b83 el decorado corre a medio gas
+C 0x5b86 la nave esta parada en el centro
+C 0x5b89 y
+C 0x5b8e 0x0F
+C 0x5b91 y
+C 0x5b95 y de las patas
+C 0x5b9c y
+C 0x5ba0 y de las patas
+C 0x5ba5 1: esta el jefe
+C 0x5bac y
+C 0x5bb1 Volando
+C 0x5bb4 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x5bbe De pie
+C 0x5bc3 De pie
+C 0x5bd1 Parejas
+C 0x5bda hacia donde mira la nave: 1, a la derecha
+C 0x5bde Cada cinco vueltas
+C 0x5be5 cuadros del dibujo
+C 0x5be8 cuadros del dibujo
+C 0x5bee cuadros del dibujo
+C 0x5bf2 motor
+C 0x5c0d dibujo de la pareja
+C 0x5c13 dibujo de la pareja
+C 0x5c1a nave_patrones: H, cuerpo, y L, patas
+C 0x5e25 Catorce cuerpos de la nave
+C 0x5e2f LDIRVM
+C 0x5e3a Seis dibujos de la parte de abajo
+C 0x5e44 LDIRVM
+C 0x60c8 efecto pendiente
+C 0x60cd suena: Toca el sonido A guardando los registros
+C 0x60d1 efecto pendiente
+C 0x60d5 dibujo del disparo
+C 0x60db Los siete dibujos de disparos y bombas
+C 0x60e1 DE = la entrada de la tabla
+C 0x60e9 LDIRVM
+C 0x60ed dibujo de la bomba
+C 0x60f3 Los siete dibujos de disparos y bombas
+C 0x60f9 DE = la entrada de la tabla
+C 0x6101 LDIRVM
+C 0x61f3 ronda (0 a 7)
+C 0x61f9 1: la vuelta final de jefes
+C 0x61fe 1: esta el jefe
+C 0x6203 cascadas: cuadros
+C 0x620e la variable de al lado, una mas
+C 0x6215 Ocho letras
+C 0x621b contador del bucle
+C 0x621f contador del bucle
+C 0x6226 Donde esta cada letra en la VRAM
+C 0x622c DE = la entrada de la tabla
+C 0x6232 LDIRVM
+C 0x623a contador del bucle
+C 0x623e contador del bucle
+C 0x6243 Una
+C 0x62d6 nave: 0 colocar, 1 volando, 2 estallando
+C 0x62dd el decorado acaba de moverse
+C 0x62e0 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x62e5 Las vueltas por letra
+C 0x62ef Desde ahora, hacia ese lado
+C 0x62f5 hacia donde mira la nave: 1, a la derecha
+C 0x62f8 hacia donde corre el decorado
+C 0x62fb la nave anda por el suelo: el decorado espera
+C 0x6303 la nave esta parada en el centro
+C 0x6307 La cuenta
+C 0x6309 motor (0 a 4)
+C 0x630e la nave esta parada en el centro
+C 0x6313 Vueltas por letra
+C 0x6317 lo que dice la tabla
+C 0x6318 cuadros hasta el paso del decorado
+C 0x6322 el decorado acaba de moverse
+C 0x6328 hacia donde corre el decorado
+C 0x632c Hacia la izquierda
+C 0x6334 1: esta el jefe
+C 0x633a compone_pantalla: 22 filas de 32 letras del mapa, desde la columna del decorado
+C 0x633d bufer_a_pantalla: Las 22 filas del bufer, a la pantalla, en tres trozos
+C 0x6340 bases: Cuales estan en pantalla y donde
+C 0x6343 nave_con_el_suelo: Posada, se va con el decorado
+C 0x6347 ronda (0 a 7)
+C 0x634f hacia donde mira la nave: 1, a la derecha
+C 0x6352 hacia donde corre el decorado
+C 0x635c la nave anda por el suelo: el decorado espera
+C 0x6361 la nave esta posada
+C 0x6366 el decorado acaba de moverse
+C 0x636c la nave esta posada
+C 0x636f hacia donde mira la nave: 1, a la derecha
+C 0x6375 Hacia donde se va con el suelo
+C 0x6379 x de la nave
+C 0x637d x de la nave
+C 0x6380 x del sprite 1
+C 0x6389 SETWRT: direccion de escritura
+C 0x638c bufer de la pantalla (22 filas)
+C 0x6397 256 bytes
+C 0x639c SETWRT: direccion de escritura
+C 0x63aa 256 bytes
+C 0x63af SETWRT: direccion de escritura
+C 0x63bd 192 bytes
+C 0x63c0 mapa de la ronda
+C 0x63c3 bufer de la pantalla (22 filas)
+C 0x63c7 compone_fila: Una fila
+C 0x63cd compone_fila: Una fila
+C 0x63d3 compone_fila: Una fila
+C 0x63d9 compone_fila: Una fila
+C 0x63df compone_fila: Una fila
+C 0x63e5 compone_fila: Una fila
+C 0x63e8 presentacion, texto
+C 0x63eb compone_fila: Una fila
+C 0x63f1 compone_fila: Una fila
+C 0x63f7 compone_fila: Una fila
+C 0x63fd compone_fila: Una fila
+C 0x6403 compone_fila: Una fila
+C 0x6409 compone_fila: Una fila
+C 0x640c presentacion, texto
+C 0x640f compone_fila: Una fila
+C 0x6415 compone_fila: Una fila
+C 0x641b compone_fila: Una fila
+C 0x6421 compone_fila: Una fila
+C 0x6427 compone_fila: Una fila
+C 0x642d compone_fila: Una fila
+C 0x6433 compone_fila: Una fila
+C 0x6439 compone_fila: Una fila
+C 0x643f compone_fila: Una fila
+C 0x6445 compone_fila: Una fila
+C 0x6449 columna del decorado
+C 0x6456 lo que dice la tabla
+C 0x6460 nave: 0 colocar, 1 volando, 2 estallando
+C 0x6466 formacion: Cada 180 vueltas, la siguiente de las ocho de la ronda
+C 0x6469 enemigo_de_base: La primera base en pantalla suelta su enemigo
+C 0x646c busca_inteligente: Hay una bomba inteligente en el aire?
+C 0x646f enemigos: Un paso de las 20 fichas
+C 0x6472 disparos_a_bases: Cada disparo en vuelo contra las seis bases
+C 0x6475 balas: Un paso de las seis
+C 0x6478 cuenta_jefe: Sin bases, 120 vueltas y empieza el jefe
+C 0x647b globo_ronda: Al empezar la ronda, el globo de la tienda si se tiene el dinero del ultimo escalon alcanzado
+C 0x647e globo_mira: Cada vez que se llega a un escalon de dinero, un globo de tienda
+C 0x6481 tiempo_arma: Baja uno cada 28 vueltas
+C 0x6485 la nave anda por el suelo: el decorado espera
+C 0x6488 globo_cuenta: Acarreo mientras no hayan pasado 450 vueltas desde el ultimo
+C 0x648c 1: esta el jefe
+C 0x6490 Grupo 1
+C 0x6496 salio de una base
+C 0x649a La tabla de su grupo
+C 0x64a2 Punteros y listas
+C 0x64a8 DE = la entrada de la tabla
+C 0x64ac Las otras, por ronda
+C 0x64af ronda (0 a 7)
+C 0x64bc DE = la entrada de la tabla
+C 0x64c6 DE = la entrada de la tabla
+C 0x64c7 turno de los valores y tiros
+C 0x64ce turno de los valores y tiros
+C 0x64d8 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x64e1 DE = la entrada de la tabla
+C 0x64e2 ronda (0 a 7)
+C 0x64e9 lo que dice la tabla
+C 0x64ea suma_dinero: Suma al dinero la cantidad A de la tabla
+C 0x6555 nave: 0 colocar, 1 volando, 2 estallando
+C 0x6558 calla: Silencio, guardando los registros
+C 0x655e fichas de las bombas (2 de 16)
+C 0x6565 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x656d que disparo es (para el danio)
+C 0x657a disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x6580 balas enemigas (6 de 8)
+C 0x658b sprite 26: las balas enemigas
+C 0x6596 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x659f 0 libre, 1 vivo, 2 estallando
+C 0x65a4 El siguiente
+C 0x65a7 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x65bb suena: Toca el sonido A guardando los registros
+C 0x65c1 0 libre, 1 vivo, 2 estallando
+C 0x65c5 estado
+C 0x65c9 dibujo de la animacion
+C 0x65cd cuadros del dibujo
+C 0x65d6 arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0x65de tiempo que le queda al arma (BCD)
+C 0x65e6 cuenta de 28 para el tiempo del arma
+C 0x65ea cuenta de 28 para el tiempo del arma
+C 0x65ef A cero?
+C 0x65f4 cuenta de 28 para el tiempo del arma
+C 0x65f7 tiempo que le queda al arma (BCD)
+C 0x65fc tiempo que le queda al arma (BCD)
+C 0x65ff tiempo que le queda al arma (BCD)
+C 0x6604 pinta_tiempo: El tiempo en el marcador
+C 0x6607 ronda (0 a 7)
+C 0x661b WRTVRM: una letra
+C 0x661e arma: 0 doble, 1 ancha, 2 laser, 3 siete tiros
+C 0x6625 La ficha de la tienda de cada arma
+C 0x662b DE = la entrada de la tabla
+C 0x6633 cuantos se llevan
+C 0x6637 objeto
+C 0x663c objetos que se tienen (14)
+C 0x6647 ronda (0 a 7)
+C 0x664c Fuera los siete disparos
+C 0x664e pinta_equipo: El nombre de la bomba y del arma en el marcador
+C 0x6654 fichas de los disparos (7 de 16)
+C 0x665f sprite 4: los disparos
+C 0x666b ronda (0 a 7)
+C 0x6670 Cuantas quedan de las de fuego, inteligentes y pesadas
+C 0x6672 tiempo que le queda al arma (BCD)
+C 0x6682 WRTVRM: una letra
+C 0x6685 tiempo que le queda al arma (BCD)
+C 0x668f WRTVRM: una letra
+C 0x6692 bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x6698 bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x66a8 las 12 fichas de la tienda
+C 0x66ae cuantos se llevan
+C 0x66b6 objeto
+C 0x66bb objetos que se tienen (14)
+C 0x66c1 ronda (0 a 7)
+C 0x66c6 Vuelve la sencilla
+C 0x66d5 WRTVRM: una letra
+C 0x66da bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x66dd ronda (0 a 7)
+C 0x66e4 pinta_equipo: El nombre de la bomba y del arma en el marcador
+C 0x66ed Una cifra
+C 0x66f0 ronda (0 a 7)
+C 0x6708 ronda (0 a 7)
+C 0x6716 WRTVRM: una letra
+C 0x671e WRTVRM: una letra
+C 0x672a el primer globo de la ronda ya se ha probado
+C 0x6731 el primer globo de la ronda ya se ha probado
+C 0x6734 hay un globo volando
+C 0x6739 escalon de dinero del globo de la tienda
+C 0x673f Con ese dinero
+C 0x6742 globo_dinero: Si el dinero llega al escalon A, globo de la tienda
+C 0x6746 cuadros hasta que pueda salir otro globo
+C 0x674e cuadros hasta que pueda salir otro globo
+C 0x6755 hay un globo volando
+C 0x675a tiempo que le queda al arma (BCD)
+C 0x675f globo_cuenta: Acarreo mientras no hayan pasado 450 vueltas desde el ultimo
+C 0x6763 escalon de dinero del globo de la tienda
+C 0x6768 Ha salido?
+C 0x676c globo_dinero: Si el dinero llega al escalon A, globo de la tienda
+C 0x6770 escalon de dinero del globo de la tienda
+C 0x677f 16 escalones de dinero, de cuatro bytes
+C 0x6783 dinero del jugador 1
+C 0x6786 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0x6790 dinero del jugador 2
+C 0x6793 compara_dinero: A = 1 si
+C 0x6797 No sale
+C 0x679b saca_globo: Un globo de clase B, por el lado contrario al que mira la nave
+C 0x679e No sale
+C 0x67ea No llega
+C 0x67ed Llega
+C 0x67f4 No llega
+C 0x67f7 Llega
+C 0x67fe Llega
+C 0x6807 hay un globo volando
+C 0x680c tiempo que le queda al arma (BCD)
+C 0x6811 1: esta el jefe
+C 0x6818 saca_globo: Un globo de clase B, por el lado contrario al que mira la nave
+C 0x681c hacia donde mira la nave: 1, a la derecha
+C 0x6824 contador del bucle
+C 0x6827 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x682b sprite 11: los enemigos
+C 0x682f 0 libre, 1 vivo, 2 estallando
+C 0x6833 saca_globo_otra: La siguiente
+C 0x6836 0 libre, 1 vivo, 2 estallando
+C 0x683a clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x683d sentido
+C 0x6840 corre con el decorado
+C 0x6844 dispara: 1 le toca, 2 ya lo ha hecho
+C 0x6848 hacia donde mira la nave: 1, a la derecha
+C 0x6850 Las salidas, mirando a la izquierda y a la derecha
+C 0x6856 DE = la entrada de la tabla
+C 0x685f DE = la entrada de la tabla
+C 0x6871 cuadros hasta que pueda salir otro globo
+C 0x6880 contador del bucle
+C 0x6884 contador del bucle
+C 0x6889 saca_globo_hueco: Primera ficha libre
+C 0x688e ya no quedan bases
+C 0x6893 cuadros hasta el jefe
+C 0x6897 cuadros hasta el jefe
+C 0x68a3 ya no quedan bases
+C 0x68b3 contador del bucle
+C 0x68b6 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x68ba sprite 11: los enemigos
+C 0x68bd 0 libre, 1 vivo, 2 estallando
+C 0x68c1 La siguiente
+C 0x68c8 estado
+C 0x68cc dibujo de la animacion
+C 0x68d0 cuadros del dibujo
+C 0x68e6 contador del bucle
+C 0x68ea contador del bucle
+C 0x68ef Primera ficha libre
+C 0x68f5 la nave anda por el suelo: el decorado espera
+C 0x68fa estado
+C 0x68ff estado
+C 0x6905 corre con el decorado
+C 0x690a el decorado acaba de moverse
+C 0x690f hacia donde mira la nave: 1, a la derecha
+C 0x6915 Ocho puntos a un lado o al otro
+C 0x6919 x
+C 0x691d x
+C 0x6928 estado
+C 0x692f contador del bucle
+C 0x6932 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x6936 sprite 11: los enemigos
+C 0x693a 0 libre, 1 vivo, 2 estallando
+C 0x6941 dispara_enemigo: Los que disparan lo hacen una vez, nada mas salir
+C 0x6944 enemigo_con_decorado: Lo que va con el decorado se corre ocho puntos cuando avanza
+C 0x6947 choque_nave: La nave contra enemigo, moneda o globo
+C 0x694a estado
+C 0x6950 0 sale, 1 vivo, 2 estalla, 3 cae la moneda, 4 moneda quieta, 5 se quita, 6 nada
+C 0x6956 DE = la entrada de la tabla
+C 0x6967 estado
+C 0x696b en_dibuja: Dibujo y color
+C 0x6972 choque_disparos: Busca un disparo o bomba dentro del enemigo
+C 0x6979 en_mueve: Un paso de su ruta
+C 0x697c dibujo de la animacion
+C 0x6988 sentido
+C 0x698c estado
+C 0x6994 cuadros de la moneda
+C 0x6998 ya tiene ruta
+C 0x699c cuadros del tramo
+C 0x69a0 lo que dura el tramo
+C 0x69a4 tramo de la ruta
+C 0x69b0 1: esta el jefe
+C 0x69b8 salio de una base
+C 0x69c0 turno de las monedas de enemigos
+C 0x69c4 turno de las monedas de enemigos
+C 0x69c9 Nada
+C 0x69cf 1: la vuelta final de jefes
+C 0x69d4 Nada
+C 0x69d7 moneda_empieza: La altura se lleva a una banda de 16 y con ella se elige como cae
+C 0x69e0 moneda_dura: 240 vueltas
+C 0x6a00 ruta_paso: Un paso de la ruta
+C 0x6a03 dibujo_enemigo: Cuatro dibujos en rueda, cuatro vueltas cada uno
+C 0x6a06 color_enemigo: El color
+C 0x6a13 contador del bucle
+C 0x6a1a enemigo: Disparo, decorado, choque con la nave y lo que toque a su estado
+C 0x6a1e 0 libre, 1 vivo, 2 estallando
+C 0x6a29 El estallido
+C 0x6a2f sentido
+C 0x6a34 Hacia la izquierda
+C 0x6a3d Hacia la izquierda
+C 0x6a40 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6a49 DE = la entrada de la tabla
+C 0x6a4a dibujo de la animacion
+C 0x6a50 lo que dice la tabla
+C 0x6a51 patron
+C 0x6a54 cuadros del dibujo
+C 0x6a58 cuadros del dibujo
+C 0x6a62 dibujo de la animacion
+C 0x6a66 dibujo de la animacion
+C 0x6a6c dibujo de la animacion
+C 0x6c61 0 libre, 1 vivo, 2 estallando
+C 0x6c6c ronda (0 a 7)
+C 0x6c73 Uno por ronda
+C 0x6c79 DE = la entrada de la tabla
+C 0x6c7a dibujo de la animacion
+C 0x6c81 color
+C 0x6c85 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6c8e El color de cada clase
+C 0x6c92 lo que dice la tabla
+C 0x6c93 color
+C 0x6d0d ficha del enemigo que se mira
+C 0x6d11 sprite del enemigo que se mira
+C 0x6d15 una ficha antes de las bombas
+C 0x6d19 sprite 1
+C 0x6d2e disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x6d36 que disparo es (para el danio)
+C 0x6d3c que disparo es (para el danio)
+C 0x6d42 Medio alto y medio ancho de cada disparo
+C 0x6d47 caja del choque: y menor
+C 0x6d4a caja del choque: y mayor
+C 0x6d4f caja del choque: x menor
+C 0x6d52 caja del choque: x mayor
+C 0x6d55 caja del choque: y menor
+C 0x6d58 y
+C 0x6d5f caja del choque: y mayor
+C 0x6d69 caja del choque: x menor
+C 0x6d6c x
+C 0x6d73 caja del choque: x mayor
+C 0x6d76 x
+C 0x6d7d sprite del enemigo que se mira
+C 0x6d81 caja del choque: y menor
+C 0x6d89 caja del choque: y mayor
+C 0x6d92 caja del choque: x menor
+C 0x6d9a caja del choque: x mayor
+C 0x6da2 que disparo es (para el danio)
+C 0x6da7 2
+C 0x6dac disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x6daf ficha del enemigo que se mira
+C 0x6db3 sprite del enemigo que se mira
+C 0x6db7 0 libre, 1 vivo, 2 estallando
+C 0x6dbd clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6dcb suena: Toca el sonido A guardando los registros
+C 0x6dd5 estado
+C 0x6dd9 dibujo de la animacion
+C 0x6ddd cuadros del dibujo
+C 0x6dfd y
+C 0x6e02 banda de altura en que cayo
+C 0x6e05 Cuantas bandas
+C 0x6e07 banda de altura en que cayo
+C 0x6e0c Las doce bandas de altura
+C 0x6e11 y
+C 0x6e14 1: esta el jefe
+C 0x6e1b ronda (0 a 7)
+C 0x6e21 salio de una base
+C 0x6e28 Que moneda dejan los enemigos en cada ronda
+C 0x6e2d clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6e33 Que moneda dejan las bases en cada ronda
+C 0x6e37 lo que dice la tabla
+C 0x6e38 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6e3e ronda (0 a 7)
+C 0x6e45 La lista del jefe de cada ronda
+C 0x6e4b DE = la entrada de la tabla
+C 0x6e4c turno de las monedas del jefe
+C 0x6e53 turno de las monedas del jefe
+C 0x6e5a lo que dice la tabla
+C 0x6e5b clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6e61 Los tres dibujos de moneda, en el orden contrario al de las clases
+C 0x6e65 lo que dice la tabla
+C 0x6e66 patron
+C 0x6e69 ronda (0 a 7)
+C 0x6e6f Color de las monedas en cada ronda
+C 0x6e73 lo que dice la tabla
+C 0x6e74 color
+C 0x6e7f cuadros de la moneda
+C 0x6e82 cuadros de la moneda
+C 0x6e88 estado
+C 0x6f00 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6f08 clase de verdad de la moneda
+C 0x6f0b la clase esta prestada
+C 0x6f0f banda de altura en que cayo
+C 0x6f14 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6f17 ya tiene ruta
+C 0x6f1c Cuadros del tramo
+C 0x6f21 ya tiene ruta
+C 0x6f24 ruta_duracion: Lo que dura el tramo
+C 0x6f29 cuadros del tramo
+C 0x6f2e cuadros del tramo
+C 0x6f32 lo que dura el tramo
+C 0x6f38 tramo de la ruta
+C 0x6f3d tramo de la ruta
+C 0x6f42 cuadros del tramo
+C 0x6f45 ruta_duracion: Lo que dura el tramo
+C 0x6f48 sentido
+C 0x6f56 DE = la entrada de la tabla
+C 0x6f61 DE = la entrada de la tabla
+C 0x6f6c DE = la entrada de la tabla
+C 0x6f6d y
+C 0x6f73 Se ha salido
+C 0x6f78 Se ha salido
+C 0x6f7b y
+C 0x6f7e x
+C 0x6f84 Se ha salido
+C 0x6f87 x
+C 0x6f8a la clase esta prestada
+C 0x6f8e Ya
+C 0x6f90 la clase esta prestada
+C 0x6f94 clase de verdad de la moneda
+C 0x6f97 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6fa0 estado
+C 0x6fa4 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6fac 67 punteros
+C 0x6fb2 DE = la entrada de la tabla
+C 0x6fb3 tramo de la ruta
+C 0x6fba lo que dice la tabla
+C 0x6fbd Apuntada
+C 0x6fc0 cuadros del tramo
+C 0x6fc4 tramo de la ruta
+C 0x6fc7 sentido
+C 0x6fcd sentido
+C 0x6fd1 lo que dura el tramo
+C 0x6fd5 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x6fda Uno menos, sin bajar de cero
+C 0x6fde Uno menos, sin bajar de cero
+C 0x6fe2 Uno menos, sin bajar de cero
+C 0x6fe6 Uno menos, sin bajar de cero
+C 0x6fea Uno menos, sin bajar de cero
+C 0x6fee Uno menos, sin bajar de cero
+C 0x6ff2 Uno menos, sin bajar de cero
+C 0x6ff6 Ya puede salir otro
+C 0x6ffa Ya puede salir otro
+C 0x6ffe enemigos de base vivos
+C 0x7004 Apuntado
+C 0x7008 enemigos de base vivos
+C 0x700b clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x7010 Una moneda, su valor
+C 0x7015 suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x701b cobra: Lo que vale la moneda que se ha cogido
+C 0x7020 hay un globo volando
+C 0x7024 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x7029 Uno menos
+C 0x702d Uno menos
+C 0x7031 Uno menos
+C 0x7035 Uno menos
+C 0x7039 Uno menos
+C 0x703d Uno menos
+C 0x7041 Uno menos
+C 0x7045 Ya puede salir otro
+C 0x7049 Ya puede salir otro
+C 0x704c enemigos de base vivos
+C 0x7052 Apuntado
+C 0x7056 enemigos de base vivos
+C 0x705b hay un globo volando
+C 0x705f 0 libre, 1 vivo, 2 estallando
+C 0x7065 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x706b dispara: 1 le toca, 2 ya lo ha hecho
+C 0x7075 y
+C 0x7078 y de quien dispara
+C 0x707b x
+C 0x707e x de quien dispara
+C 0x7085 bala_nueva: Primera de las seis libre
+C 0x708f balas enemigas (6 de 8)
+C 0x7093 sprite 26: las balas enemigas
+C 0x7097 bala en vuelo
+C 0x709b La siguiente
+C 0x709d bala en vuelo
+C 0x70a1 y de quien dispara
+C 0x70a4 y
+C 0x70a7 x de quien dispara
+C 0x70aa x
+C 0x70b1 ronda (0 a 7)
+C 0x70b7 El color en cada ronda
+C 0x70bc color
+C 0x70d7 balas enemigas (6 de 8)
+C 0x70db sprite 26: las balas enemigas
+C 0x70df bala en vuelo
+C 0x70e3 bala_sigue: La siguiente
+C 0x70e6 direccion ya calculada
+C 0x70ea Le da a la nave?
+C 0x70ed direccion ya calculada
+C 0x70f1 y
+C 0x70f4 x
+C 0x7100 direccion (0 a 15)
+C 0x7103 choque_bala: La bala o el tiro IY contra la nave
+C 0x7106 Se quita
+C 0x7109 direccion (0 a 15)
+C 0x7114 lo que dice la tabla
+C 0x7115 y
+C 0x7118 y
+C 0x711d x
+C 0x7120 x
+C 0x7125 Se quita
+C 0x7127 y
+C 0x712c Se quita
+C 0x7130 Se quita
+C 0x7135 bala en vuelo
+C 0x7139 direccion ya calculada
+C 0x713d direccion (0 a 15)
+C 0x7141 y
+C 0x7150 bala: Apunta a la nave al salir y ya no cambia
+C 0x7174 cuadros desde la formacion
+C 0x7178 cuadros desde la formacion
+C 0x7187 cuadros desde la formacion
+C 0x718a ronda (0 a 7)
+C 0x7194 Ocho formaciones por cada una de las siete rondas
+C 0x7199 siguiente formacion
+C 0x71a5 DE = la entrada de la tabla
+C 0x71a9 contador del bucle
+C 0x71b6 Las salidas, mirando a la izquierda y a la derecha
+C 0x71bc DE = la entrada de la tabla
+C 0x71bd contador del bucle
+C 0x71c7 DE = la entrada de la tabla
+C 0x71cb ronda (0 a 7)
+C 0x71d0 Vienen de frente
+C 0x71da contador del bucle
+C 0x71dd contador del bucle
+C 0x71e0 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x71e4 sprite 11: los enemigos
+C 0x71e8 0 libre, 1 vivo, 2 estallando
+C 0x71ec formacion_hueco: La ficha siguiente
+C 0x71ef limpia_ficha: 32 bytes a cero
+C 0x71f2 0 libre, 1 vivo, 2 estallando
+C 0x71f7 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x71fc El primero a un lado y el segundo al otro
+C 0x7200 Los tres primeros
+C 0x7204 Sentido, decorado, disparo y tramo en que empieza
+C 0x7208 contador del bucle
+C 0x720d Sentido, decorado, disparo y tramo en que empieza
+C 0x7214 contador del bucle
+C 0x7218 sentido
+C 0x721d corre con el decorado
+C 0x7220 dispara: 1 le toca, 2 ya lo ha hecho
+C 0x7225 tramo de la ruta
+C 0x722b y
+C 0x7230 x
+C 0x7237 La proxima vez, la siguiente
+C 0x723a contador del bucle
+C 0x723e contador del bucle
+C 0x724d contador del bucle
+C 0x7251 contador del bucle
+C 0x7256 formacion_enemigo: Una ficha libre por enemigo
+C 0x7259 siguiente formacion
+C 0x725e enemigos de base vivos
+C 0x7264 cuadros desde el ultimo enemigo de base
+C 0x7270 las 6 bases (10 bytes cada una)
+C 0x7274 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x7279 La siguiente
+C 0x727e contador del bucle
+C 0x7284 contador del bucle
+C 0x7294 ronda (0 a 7)
+C 0x729f x de la nave
+C 0x72a3 contador del bucle
+C 0x72a7 Busca ficha
+C 0x72ad contador del bucle
+C 0x72b0 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x72b4 sprite 11: los enemigos
+C 0x72b8 0 libre, 1 vivo, 2 estallando
+C 0x72bc La siguiente
+C 0x72bf limpia_ficha: 32 bytes a cero
+C 0x72c2 ronda (0 a 7)
+C 0x72c8 La clase que sale de las bases en cada ronda
+C 0x72cd 0 libre, 1 vivo, 2 estallando
+C 0x72d1 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x72d4 sentido
+C 0x72db dispara: 1 le toca, 2 ya lo ha hecho
+C 0x72de contador del bucle
+C 0x72e1 y
+C 0x72e4 contador del bucle
+C 0x72e7 x
+C 0x72ea enemigos de base vivos
+C 0x72fb contador del bucle
+C 0x72ff contador del bucle
+C 0x7304 de_base_hueco: Libre?
+C 0x731e todo el bloque, a cero
+C 0x7324 estado
+C 0x732b 0 libre, 1 vivo, 2 estallando
+C 0x7332 nave: 0 colocar, 1 volando, 2 estallando
+C 0x7339 sprite 0: y de la nave
+C 0x733e y
+C 0x7344 sprite 0: y de la nave
+C 0x7349 y
+C 0x734f x de la nave
+C 0x7354 x
+C 0x735a x de la nave
+C 0x735f x
+C 0x7369 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x7379 clase (0 a 2, monedas; 2E y 2F, globos)
+C 0x7387 suena: Toca el sonido A guardando los registros
+C 0x738e modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x7392 tienda: 0 comprar, 1 elegir piezas
+C 0x7395 tienda: 0 montar, 1 dentro, 2 salir
+C 0x7398 hay un globo volando
+C 0x739e modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x73a3 tienda: 0 comprar, 1 elegir piezas
+C 0x73a8 tienda: 0 montar, 1 dentro, 2 salir
+C 0x73ab hay un globo volando
+C 0x73af nave: 0 colocar, 1 volando, 2 estallando
+C 0x73b6 sprite 0: y de la nave
+C 0x73bb y
+C 0x73c1 sprite 0: y de la nave
+C 0x73c6 y
+C 0x73cc x de la nave
+C 0x73d1 x
+C 0x73d7 x de la nave
+C 0x73dc x
+C 0x73e2 mata_nave: La nave empieza a estallar
+C 0x73ea contador del bucle
+C 0x73ed fichas de las bombas (2 de 16)
+C 0x73f1 sprite 2: las bombas
+C 0x73f5 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x73fa El siguiente
+C 0x73fc golpe_base: El disparo contra las bases
+C 0x73ff El siguiente
+C 0x740f contador del bucle
+C 0x7416 En vuelo?
+C 0x7419 1: esta el jefe
+C 0x7420 que disparo es (para el danio)
+C 0x7423 de paso
+C 0x7429 de paso: y de la pieza
+C 0x742c las 6 bases (10 bytes cada una)
+C 0x7430 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x7435 golpe_base_otra: La siguiente
+C 0x7438 nave: 0 colocar, 1 volando, 2 estallando
+C 0x7440 ronda (0 a 7)
+C 0x7448 La caja de las bases en cada ronda
+C 0x744c y de la base
+C 0x7450 y
+C 0x7457 y de la base
+C 0x745b y
+C 0x7462 x de la base
+C 0x7466 x
+C 0x746d x de la base
+C 0x7471 x
+C 0x7477 de paso
+C 0x747c Fuego y pesada
+C 0x7480 Fuego y pesada
+C 0x7484 suena: Toca el sonido A guardando los registros
+C 0x7487 de paso
+C 0x748d Danio
+C 0x7492 vida
+C 0x7496 vida
+C 0x74a1 suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x74a6 suena: Toca el sonido A guardando los registros
+C 0x74ad destruye_base: La borra del mapa y deja su moneda
+C 0x74b2 suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x74b7 suena: Toca el sonido A guardando los registros
+C 0x74c3 de paso: y de la pieza
+C 0x74ca golpe_base_mira: Esta en pantalla?
+C 0x74f6 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x74fa ronda (0 a 7)
+C 0x7501 Otra vez el alto y el ancho de las bases
+C 0x7508 donde esta en el mapa
+C 0x750b donde esta en el mapa
+C 0x7510 letra que la borra
+C 0x751e Una fila
+C 0x7520 moneda_de_base: Una base destruida deja una moneda en su sitio
+C 0x7532 nave: 0 colocar, 1 volando, 2 estallando
+C 0x7539 ronda (0 a 7)
+C 0x7541 La caja de las bases para la nave
+C 0x7545 sprite 0: y de la nave
+C 0x7549 y de la base
+C 0x7552 sprite 0: y de la nave
+C 0x7556 y de la base
+C 0x755f x de la nave
+C 0x7563 x de la base
+C 0x756c x de la nave
+C 0x7570 x de la base
+C 0x7578 destruye_base: La borra del mapa y deja su moneda
+C 0x757b mata_nave: La nave empieza a estallar
+C 0x759c contador de bases
+C 0x759f queda alguna base
+C 0x75a2 las 6 bases (10 bytes cada una)
+C 0x75a6 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x75aa base_sigue: La siguiente
+C 0x75af queda alguna base
+C 0x75b2 se ve a los dos lados de la costura del mapa
+C 0x75b9 columna del decorado
+C 0x75be primera columna en que se ve
+C 0x75c4 primera columna en que se ve
+C 0x75cc columna del decorado
+C 0x75d5 primera columna en que se ve
+C 0x75dd columna del decorado
+C 0x75e2 primera columna en que se ve
+C 0x75e5 Con el decorado por el principio
+C 0x75e7 columna del decorado
+C 0x75ec columna en que vuelve a verse
+C 0x75ef Por el final
+C 0x75f3 columna del decorado
+C 0x75f9 primera columna en que se ve
+C 0x7601 columna del decorado
+C 0x760a primera columna en que se ve
+C 0x7615 x de la base
+C 0x7618 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x7621 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x762a contador de bases
+C 0x7631 base: Destruida?
+C 0x7634 queda alguna base
+C 0x7639 ya no quedan bases
+C 0x7640 ya no quedan bases
+C 0x7646 cuadros hasta el jefe
+C 0x764a ha caido la nave
+C 0x7651 las 6 bases (10 bytes cada una)
+C 0x7658 base: 0 destruida, 1 en pantalla, 2 fuera
+C 0x767b donde esta en el mapa
+C 0x9116 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x9120 culebra de la ronda 8
+C 0x9126 nave: 0 colocar, 1 volando, 2 estallando
+C 0x912c ficha de la nave
+C 0x9132 ronda (0 a 7)
+C 0x9139 1: esta el jefe
+C 0x913f la pantalla del jefe esta lista
+C 0x9148 sprite 2: las bombas
+C 0x914e disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9153 El siguiente
+C 0x9161 y
+C 0x9170 Los que no vuelan
+C 0x9176 bombas: Una bomba en el aire, dos con la doble, y diez cuadros entre una y otra
+C 0x917a fichas de los disparos (7 de 16)
+C 0x917e sprite 4: los disparos
+C 0x9185 arma
+C 0x9188 arma
+C 0x918d Que disparo es, para el danio
+C 0x9191 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9195 Si
+C 0x91a3 fichas de los disparos (7 de 16)
+C 0x91a7 sprite 4: los disparos
+C 0x91ad fichas de los disparos (7 de 16)
+C 0x91b1 sprite 4: los disparos
+C 0x91b5 disparos_mueve: Hasta siete
+C 0x91b8 arma
+C 0x91bd 5 doble, 6 ancho, 7 laser y 8 siete tiros
+C 0x91c1 lo que dice la tabla
+C 0x91c2 que disparo es (para el danio)
+C 0x91c7 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x91d4 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x91da arma
+C 0x91e0 El efecto de cada arma
+C 0x91e5 efecto pendiente
+C 0x91e8 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x91ec hacia donde mira la nave: 1, a la derecha
+C 0x91f9 DE = la entrada de la tabla
+C 0x91fa arma
+C 0x9206 dibujo del disparo
+C 0x9209 ronda (0 a 7)
+C 0x9210 Los colores de los disparos, por ronda
+C 0x9216 DE = la entrada de la tabla
+C 0x9217 arma
+C 0x921e color
+C 0x9221 hacia donde mira la nave: 1, a la derecha
+C 0x922c sprite 0: y de la nave
+C 0x9230 y
+C 0x9234 x de la nave
+C 0x9238 x
+C 0x923b arma
+C 0x924d arma
+C 0x9251 disparo_sale: Nuevo
+C 0x9256 disparos por mirar
+C 0x9259 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x925d disparo_otro: El siguiente
+C 0x9262 disparo_borra: Libre
+C 0x9265 sentido
+C 0x926c hacia donde mira la nave: 1, a la derecha
+C 0x9279 DE = la entrada de la tabla
+C 0x927a disparos por mirar
+C 0x9282 lo que dice la tabla
+C 0x9283 paso en y
+C 0x9288 paso en x
+C 0x928b sentido
+C 0x928f y
+C 0x9292 paso en y
+C 0x9295 y
+C 0x9298 x
+C 0x929b paso en x
+C 0x929e x
+C 0x92a1 x
+C 0x92a6 A borrar
+C 0x92ab A borrar
+C 0x92ae y
+C 0x92b3 A borrar
+C 0x92b8 A borrar
+C 0x92c1 disparos por mirar
+C 0x92c5 disparos por mirar
+C 0x92d3 disparo_mueve: Uno
+C 0x92d6 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x92dc disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x92e0 y
+C 0x92e4 sentido
+C 0x92e8 arma
+C 0x9365 fichas de las bombas (2 de 16)
+C 0x9369 sprite 2: las bombas
+C 0x936d cuadros hasta poder soltar otra bomba
+C 0x9374 cuadros hasta poder soltar otra bomba
+C 0x9377 la bomba de fuego arde
+C 0x9380 bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x9385 Una
+C 0x938a disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9397 teclas: 0-3 direcciones, 4 disparo y 5 bomba recien pulsados
+C 0x939c bomba_otra: La segunda
+C 0x939f cuadros hasta poder soltar otra bomba
+C 0x93a3 Sonido 0x0A
+C 0x93a8 efecto pendiente
+C 0x93ab disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x93af bomba: 0 sencilla, 1 doble, 2 fuego, 3 inteligente, 4 pesada
+C 0x93b2 bomba
+C 0x93b5 que disparo es (para el danio)
+C 0x93c5 Vuelve a la venta, y queda una menos
+C 0x93d6 punto de la caida
+C 0x93da Mirando a la izquierda y a la derecha
+C 0x93e1 Cuatro bytes por bomba
+C 0x93e8 bomba
+C 0x93f3 sprite 0: y de la nave
+C 0x93f8 La y de la nave mas lo suyo
+C 0x9404 y
+C 0x940b x
+C 0x9414 dibujo de la bomba
+C 0x9417 ronda (0 a 7)
+C 0x941e Colores de las bombas, por ronda
+C 0x9424 DE = la entrada de la tabla
+C 0x9425 arma
+C 0x942c color
+C 0x9431 cuadros hasta poder soltar otra bomba
+C 0x9434 bomba: Una
+C 0x9437 cuadros
+C 0x943a cuadros
+C 0x943f bomba_otra: La segunda
+C 0x9442 cuadros
+C 0x9446 la bomba de fuego arde
+C 0x944a llamas: La bomba de fuego abierta
+C 0x944d bomba
+C 0x945c disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9461 bomba_otra: La segunda
+C 0x9464 sentido ya tomado
+C 0x9468 La curva de caida
+C 0x946b hacia donde mira la nave: 1, a la derecha
+C 0x946e sentido
+C 0x9471 sentido ya tomado
+C 0x9475 La curva de caida hacia la izquierda, 19 puntos
+C 0x9478 sentido
+C 0x947f La curva hacia la derecha
+C 0x9482 punto de la caida
+C 0x948a y
+C 0x948e y
+C 0x9492 x
+C 0x9496 x
+C 0x949e y
+C 0x94a6 limpia_disparo: Ficha a cero y sprite fuera
+C 0x94a9 bomba_otra: La segunda
+C 0x94ac bomba
+C 0x94b6 las 6 bases (10 bytes cada una)
+C 0x94bc La siguiente
+C 0x94bf sprite 0: y de la nave
+C 0x94ca sprite 2: las bombas
+C 0x94d6 Punto siguiente de la curva
+C 0x94e0 punto de la caida
+C 0x94e3 punto de la caida
+C 0x94e8 La segunda
+C 0x94fb bomba: Una
+C 0x9501 llamas apagadas
+C 0x9504 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9509 Las dos apagadas
+C 0x950f 0, 4 y -4
+C 0x9513 lo que dice la tabla
+C 0x9514 x
+C 0x951f limpia_disparo: Ficha a cero y sprite fuera
+C 0x9522 llamas apagadas
+C 0x9526 llamas apagadas
+C 0x952b La otra
+C 0x9530 la bomba de fuego arde
+C 0x9544 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9549 La segunda
+C 0x954c limpia_disparo: Ficha a cero y sprite fuera
+C 0x955b bomba: Una
+C 0x955e disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9564 la bomba de fuego arde
+C 0x9568 y
+C 0x956b x
+C 0x9572 color
+C 0x9580 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9584 que disparo es (para el danio)
+C 0x9588 bomba
+C 0x958c y
+C 0x958f x
+C 0x9596 color
+C 0x959b disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x959f bomba
+C 0x95a3 paso en y
+C 0x95a7 paso en x
+C 0x95ab sentido
+C 0x95af cuadros
+C 0x95b3 punto de la caida
+C 0x95b7 sentido ya tomado
+C 0x95bb y
+C 0x966f 1: esta el jefe
+C 0x9674 nave: 0 colocar, 1 volando, 2 estallando
+C 0x967a ya no quedan bases
+C 0x967e Mientras vive
+C 0x9685 ya no quedan bases
+C 0x968c y
+C 0x9690 x
+C 0x9694 y de las patas
+C 0x9698 x de las patas
+C 0x969c jefe: 1 vivo, 2 destruido
+C 0x96a1 Fondo liso, el jefe encima y a la pantalla
+C 0x96a3 tiempo_arma: Baja uno cada 28 vueltas
+C 0x96ac fondo_jefe: El bufer, con la letra lisa de la ronda
+C 0x96af jefe: Un paso del cuerpo
+C 0x96b2 bufer_a_pantalla: Las 22 filas del bufer, a la pantalla, en tres trozos
+C 0x96b5 jefe: 1 vivo, 2 destruido
+C 0x96bf ronda (0 a 7)
+C 0x96c9 jefe: las monedas ya han salido
+C 0x96cd Las veinte
+C 0x96cf enemigos: Un paso de las 20 fichas
+C 0x96d2 jefe: estado, y cuadros que quedan de monedas
+C 0x96d6 jefe: estado, y cuadros que quedan de monedas
+C 0x96de modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0x96e2 veinte_monedas: El jefe se deshace en veinte estallidos que caen como monedas
+C 0x96e7 jefe: las monedas ya han salido
+C 0x96ed jefe: estado, y cuadros que quedan de monedas
+C 0x96f9 sprite 11: los enemigos
+C 0x96fd Caja de las piezas del jefe 2
+C 0x9703 sprite 18: las piezas del jefe 3
+C 0x9707 Caja de las piezas del jefe 3
+C 0x9716 contador del bucle
+C 0x9719 piezas del jefe (9 de 16)
+C 0x971d pieza: 1 viva, 2 destruida
+C 0x9722 La siguiente
+C 0x9728 y
+C 0x972b de paso: y de la pieza
+C 0x972e x
+C 0x9731 de paso: x de la pieza
+C 0x9737 de paso: y de la pieza
+C 0x973a y
+C 0x973d de paso: x de la pieza
+C 0x9740 x
+C 0x9743 de paso: estado de la pieza
+C 0x9746 pieza: 1 viva, 2 destruida
+C 0x9753 contador del bucle
+C 0x9757 contador del bucle
+C 0x975c Viva?
+C 0x9766 sprite 2: las bombas
+C 0x976a fichas de las bombas (2 de 16)
+C 0x976f disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9774 golpe_pieza_otro: El disparo siguiente
+C 0x9777 de paso: estado de la pieza
+C 0x977f que disparo es (para el danio)
+C 0x9787 de paso: y de la pieza
+C 0x978b y
+C 0x9792 de paso: y de la pieza
+C 0x9796 y
+C 0x979d de paso: x de la pieza
+C 0x97a1 x
+C 0x97a8 de paso: x de la pieza
+C 0x97ac x
+C 0x97b2 que disparo es (para el danio)
+C 0x97b9 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x97bd y
+C 0x97c3 suena: Toca el sonido A guardando los registros
+C 0x97c6 piezas del jefe (9 de 16)
+C 0x97c9 contador del bucle
+C 0x97cd El danio se acumula
+C 0x97d5 La ficha de la pieza
+C 0x97d9 que disparo es (para el danio)
+C 0x97de Danio
+C 0x97e2 lo que dice la tabla
+C 0x97eb ronda (0 a 7)
+C 0x97f1 Lo que aguanta cada pieza, por ronda
+C 0x97f5 lo que dice la tabla
+C 0x97f8 El disparo siguiente
+C 0x97fa ronda (0 a 7)
+C 0x9800 Cuantas piezas hay que tirar
+C 0x9804 piezas del jefe destruidas
+C 0x9808 piezas del jefe destruidas
+C 0x980c Fuera de la pantalla
+C 0x9810 jefe: 1 vivo, 2 destruido
+C 0x9815 jefe: las monedas ya han salido
+C 0x9818 calla: Silencio, guardando los registros
+C 0x981b 1: la vuelta final de jefes
+C 0x981f Fuera de la pantalla
+C 0x9823 suena: Toca el sonido A guardando los registros
+C 0x9828 suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x982d de paso: y de la pieza
+C 0x9832 de paso: estado de la pieza
+C 0x9841 golpe_pieza_disparo: En vuelo?
+C 0x9855 ronda (0 a 7)
+C 0x9860 sprite 2: las bombas
+C 0x9864 fichas de las bombas (2 de 16)
+C 0x9868 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x986d golpe_jefe_otro: El siguiente
+C 0x9870 que disparo es (para el danio)
+C 0x9878 ronda (0 a 7)
+C 0x9885 DE = la entrada de la tabla
+C 0x9886 que disparo es (para el danio)
+C 0x988e y del jefe
+C 0x9895 golpe_jefe_otro: El siguiente
+C 0x9899 y del jefe
+C 0x98a0 golpe_jefe_otro: El siguiente
+C 0x98a4 x del jefe
+C 0x98ab golpe_jefe_otro: El siguiente
+C 0x98af x del jefe
+C 0x98b6 golpe_jefe_otro: El siguiente
+C 0x98b9 que disparo es (para el danio)
+C 0x98c1 ronda (0 a 7)
+C 0x98c6 golpe_jefe_gasta: El disparo se gasta
+C 0x98cb golpe_jefe_gasta: El disparo se gasta
+C 0x98ce que disparo es (para el danio)
+C 0x98d3 Danio
+C 0x98d7 lo que dice la tabla
+C 0x98d8 contador del bucle
+C 0x98db dano que lleva el jefe
+C 0x98df dano que lleva el jefe
+C 0x98e3 ronda (0 a 7)
+C 0x98e9 Lo que aguanta cada jefe
+C 0x98ed lo que dice la tabla
+C 0x98f2 contador del bucle
+C 0x98f6 dano desde el ultimo cambio de color
+C 0x98fa dano desde el ultimo cambio de color
+C 0x98ff El disparo se gasta
+C 0x9903 dano desde el ultimo cambio de color
+C 0x9906 color del jefe (sube con el dano)
+C 0x990d El disparo se gasta
+C 0x9915 jefe: 1 vivo, 2 destruido
+C 0x991a jefe: las monedas ya han salido
+C 0x991d calla: Silencio, guardando los registros
+C 0x9920 1: la vuelta final de jefes
+C 0x9927 suena: Toca el sonido A guardando los registros
+C 0x992c suma_puntos: Suma a los puntos la cantidad A de la tabla, y al record si se pasa
+C 0x9930 disparo: 0 libre, 1 en vuelo, 2 a borrar
+C 0x9934 y
+C 0x9943 golpe_jefe: En vuelo?
+C 0x998b nave: 0 colocar, 1 volando, 2 estallando
+C 0x9991 sprite 0: y de la nave
+C 0x9995 jefe: 1 vivo, 2 destruido
+C 0x999b ronda (0 a 7)
+C 0x99a3 Arriba, abajo, izquierda y derecha, por ronda
+C 0x99a7 y del jefe
+C 0x99ab y
+C 0x99b2 y del jefe
+C 0x99b6 y
+C 0x99bd x del jefe
+C 0x99c1 x
+C 0x99c8 x del jefe
+C 0x99cc x
+C 0x99d2 mata_nave: La nave empieza a estallar
+C 0x99f3 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x99ff todo el bloque, a cero
+C 0x9a01 sprite 11: los enemigos
+C 0x9a04 x del sprite 11
+C 0x9a0d todo el bloque, a cero
+C 0x9a11 fichas de enemigos y monedas (20 de 32 bytes)
+C 0x9a15 sprite 11: los enemigos
+C 0x9a19 Las veinte
+C 0x9a1c 0 libre, 1 vivo, 2 estallando
+C 0x9a20 estado
+C 0x9a24 dibujo de la animacion
+C 0x9a28 cuadros del dibujo
+C 0x9a2d y
+C 0x9a32 x
+C 0x9a6b ronda (0 a 7)
+C 0x9a71 La letra lisa de cada ronda
+C 0x9a76 bufer de la pantalla (22 filas)
+C 0x9a81 704 letras
+C 0x9a8d jefe: 1 vivo, 2 destruido
+C 0x9a91 jefe: 0 colocar, 1 vivo, 2 destruido
+C 0x9a97 estado
+C 0x9a9d 0 colocar, 1 volar, 2 a 5 nada
+C 0x9aa3 DE = la entrada de la tabla
+C 0x9ab2 jefe: 0 colocar, 1 vivo, 2 destruido
+C 0x9ab6 ronda (0 a 7)
+C 0x9ab9 ronda
+C 0x9abc ronda
+C 0x9ac1 ronda
+C 0x9ac9 y, x, un byte, y desplazamiento en el bufer
+C 0x9acd y del jefe
+C 0x9ad9 ronda (0 a 7)
+C 0x9adf Color del borde con cada jefe
+C 0x9ae3 lo que dice la tabla
+C 0x9ae4 color del borde y del fondo (BDRCLR)
+C 0x9ae7 CHGCLR: pone el borde
+C 0x9aea jefe_dibuja: El cuerpo, al bufer
+C 0x9b10 jefe_mueve: Un tramo cada tantas vueltas
+C 0x9b13 cuadros del dibujo
+C 0x9b17 cuadros del dibujo
+C 0x9b1c jefe_dibuja: El cuerpo, al bufer
+C 0x9b1f cuadros del dibujo
+C 0x9b23 ronda
+C 0x9b29 Solo se animan los jefes 1, 4 y 6
+C 0x9b2f DE = la entrada de la tabla
+C 0x9b38 punto de la animacion
+C 0x9b3c lo que dice la tabla
+C 0x9b3d dibujo
+C 0x9b40 punto de la animacion
+C 0x9b44 punto de la animacion
+C 0x9b49 jefe_dibuja: El cuerpo, al bufer
+C 0x9b4c punto de la animacion
+C 0x9b50 jefe_dibuja: El cuerpo, al bufer
+C 0x9be1 jefe_monta: El dibujo del jefe, con la pieza animada y los colores del danio
+C 0x9be5 cuadros del tramo
+C 0x9be9 cuadros del tramo
+C 0x9bef ronda (0 a 7)
+C 0x9bf5 Vueltas por tramo, en cada ronda
+C 0x9bfa cuadros del tramo
+C 0x9bfd ronda
+C 0x9c02 Tramos de la vuelta, en cada ronda
+C 0x9c07 tramo del vuelo
+C 0x9c0a tramo del vuelo
+C 0x9c14 ronda
+C 0x9c1a Los tramos de cada ronda
+C 0x9c20 DE = la entrada de la tabla
+C 0x9c24 tramo del vuelo
+C 0x9c2c lo que dice la tabla
+C 0x9c32 de paso
+C 0x9c37 de paso
+C 0x9c3c de paso
+C 0x9c3f de paso
+C 0x9c46 de paso
+C 0x9c4b de paso
+C 0x9c4f de paso
+C 0x9c53 de paso
+C 0x9c56 de paso
+C 0x9c5c de paso
+C 0x9c5f de paso
+C 0x9c62 paso en y
+C 0x9c68 y
+C 0x9c6b de paso
+C 0x9c6e paso en x
+C 0x9c74 x
+C 0x9c77 de paso
+C 0x9c7a donde se pinta en el bufer
+C 0x9c7d donde se pinta en el bufer
+C 0x9c81 donde se pinta en el bufer
+C 0x9c84 donde se pinta en el bufer
+C 0x9dfd la tienda, o el dibujo del jefe
+C 0x9e00 el dibujo del jefe
+C 0x9e08 ronda
+C 0x9e0e Las doce letras que cambian
+C 0x9e14 DE = la entrada de la tabla
+C 0x9e1c ronda
+C 0x9e22 Los dibujos de la animacion
+C 0x9e28 DE = la entrada de la tabla
+C 0x9e29 dibujo
+C 0x9e32 DE = la entrada de la tabla
+C 0x9e41 jefe_colores: Repinta sus letras segun el danio que lleva
+C 0x9e44 el dibujo del jefe
+C 0x9e47 de paso
+C 0x9e4a donde se pinta en el bufer
+C 0x9e4d donde se pinta en el bufer
+C 0x9e50 bufer de la pantalla (22 filas)
+C 0x9e54 de paso
+C 0x9e57 ronda
+C 0x9e5d Alto y ancho en letras de cada jefe
+C 0x9e61 lo que dice la tabla
+C 0x9e62 de paso
+C 0x9e67 de paso
+C 0x9e6a de paso
+C 0x9e6d de paso
+C 0x9e73 de paso
+C 0x9e79 de paso
+C 0x9e7c de paso
+C 0x9e83 de paso
+C 0x9e86 de paso
+C 0x9e8a de paso
+C 0x9e8d Una fila del dibujo
+C 0x9f85 color por el danio
+C 0x9f8a ronda
+C 0x9f92 Que letras cambian en cada ronda
+C 0x9f98 DE = la entrada de la tabla
+C 0x9f9d de paso
+C 0x9fa1 ronda
+C 0x9fa9 Por ronda, los punteros por danio
+C 0x9faf DE = la entrada de la tabla
+C 0x9fb0 color por el danio
+C 0x9fb8 lo que dice la tabla
+C 0x9fb9 de paso
+C 0x9fbe de paso
+C 0x9fd2 de paso
+C 0x9fd6 de paso
+C 0x9fe0 50 juegos de ocho colores
+C 0x9fe6 DE = la entrada de la tabla
+C 0x9fef LDIRVM
+C 0x9ffa de paso
+C 0x9ffe de paso
+C 0xa004 de paso
+C 0xa008 de paso
+C 0xa00b de paso
+C 0xa010 de paso
+C 0xa014 Una letra, en los tres tercios
+C 0xa3d7 ronda (0 a 7)
+C 0xa3e5 piezas del jefe (9 de 16)
+C 0xa3e9 sprite 18: las piezas del jefe 3
+C 0xa3ed jefe 3: hay tiros
+C 0xa3f7 tiros: Si no hay, se cargan
+C 0xa400 piezas por repasar
+C 0xa403 pieza: 1 viva, 2 destruida
+C 0xa40b 0 colocar, 1 en juego, 2 perdida
+C 0xa418 jefe3_sitio: Su
+C 0xa41b pieza: 1 viva, 2 destruida
+C 0xa41f 0 colocar, 1 en juego, 2 perdida
+C 0xa423 patron
+C 0xa427 color
+C 0xa42b jefe3_otra: La siguiente
+C 0xa42e jefe3_sitio: Su
+C 0xa431 cuadros
+C 0xa434 cuadros
+C 0xa439 jefe3_golpe: Nadie escribe
+C 0xa43c cuadros
+C 0xa440 jefe 3: que pieza late
+C 0xa446 Que pieza late en cada turno
+C 0xa44b piezas por repasar
+C 0xa452 dibujo
+C 0xa457 Los seis dibujos del latido
+C 0xa45b lo que dice la tabla
+C 0xa45c patron
+C 0xa45f dibujo
+C 0xa462 dibujo
+C 0xa467 Seis dibujos y pasa a la siguiente
+C 0xa469 pieza: 1 viva, 2 destruida
+C 0xa472 suena: Toca el sonido A guardando los registros
+C 0xa479 tiros: Si no hay, se cargan
+C 0xa480 dibujo
+C 0xa485 Nadie escribe
+C 0xa488 dibujo
+C 0xa48c jefe 3: que pieza late
+C 0xa490 jefe 3: que pieza late
+C 0xa495 Nadie escribe
+C 0xa49a jefe 3: que pieza late
+C 0xa49d punto de la vuelta
+C 0xa4a1 La siguiente
+C 0xa4a3 golpes
+C 0xa4a6 golpes
+C 0xa4ab Golpe anotado
+C 0xa4ad pieza: 1 viva, 2 destruida
+C 0xa4b1 0 colocar, 1 en juego, 2 perdida
+C 0xa4b4 golpes
+C 0xa4ba punto de la vuelta
+C 0xa4be piezas por repasar
+C 0xa4c2 piezas por repasar
+C 0xa4c6 tiro_otro: Ficha y sprite siguientes
+C 0xa4c9 jefe3_pieza: Una
+C 0xa4cc tiro_limpia: Ficha a cero y sprite fuera
+C 0xa4cf 0 colocar, 1 en juego, 2 perdida
+C 0xa4d3 pieza: 1 viva, 2 destruida
+C 0xa4da piezas por repasar
+C 0xa4e1 jefe3_sitios
+C 0xa4e6 y del jefe
+C 0xa4ea y
+C 0xa4ef x del jefe
+C 0xa4f3 x
+C 0xa522 jefe2_golpes: Las tres piezas del jefe 2
+C 0xa525 piezas del jefe (9 de 16)
+C 0xa529 sprite 11: los enemigos
+C 0xa52f tiros por repasar
+C 0xa532 pieza: 1 viva, 2 destruida
+C 0xa53a 0 colocar, 1 en juego, 2 perdida
+C 0xa547 pieza: 1 viva, 2 destruida
+C 0xa54b 0 colocar, 1 en juego, 2 perdida
+C 0xa54f tiros por repasar
+C 0xa556 Donde empiezan
+C 0xa559 jefe_sitio_pon: y y x del cuerpo mas la pareja de la tabla
+C 0xa560 color
+C 0xa564 tiros por repasar
+C 0xa56a En que punto empieza cada una
+C 0xa56f punto de la vuelta
+C 0xa572 tiros por repasar
+C 0xa576 tiros por repasar
+C 0xa57b tiro_otro: Ficha y sprite siguientes
+C 0xa57e jefe2_pieza: Una
+C 0xa581 punto de la vuelta
+C 0xa587 Los puntos de la vuelta
+C 0xa58a jefe_sitio_pon: y y x del cuerpo mas la pareja de la tabla
+C 0xa58d punto de la vuelta
+C 0xa590 punto de la vuelta
+C 0xa595 Nadie escribe
+C 0xa597 punto de la vuelta
+C 0xa59b dibujo
+C 0xa59f La siguiente
+C 0xa5a2 dibujo
+C 0xa5a8 golpes
+C 0xa5ab golpes
+C 0xa5b0 La siguiente
+C 0xa5b2 0 colocar, 1 en juego, 2 perdida
+C 0xa5b6 golpes
+C 0xa5ba jefe2_otra: La siguiente
+C 0xa5bd tiro_limpia: Ficha a cero y sprite fuera
+C 0xa5c0 0 colocar, 1 en juego, 2 perdida
+C 0xa5c4 jefe2_otra: La siguiente
+C 0xa5c9 y del jefe
+C 0xa5cd y
+C 0xa5d2 x del jefe
+C 0xa5d6 x
+C 0xa640 ronda (0 a 7)
+C 0xa645 Los quince
+C 0xa64e tiros del jefe (15 de 16)
+C 0xa652 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa656 El siguiente
+C 0xa662 hay tiros del jefe
+C 0xa666 tiros_quedan: Jefes 2 y 5
+C 0xa669 tiros del jefe (15 de 16)
+C 0xa66d sprite 15: los tiros del jefe
+C 0xa671 hay tiros del jefe
+C 0xa678 ronda (0 a 7)
+C 0xa696 suena: Toca el sonido A guardando los registros
+C 0xa69b tiros por repasar
+C 0xa69e tiro_sitio: Desde el cuerpo del jefe
+C 0xa6a1 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa6a5 tiro_dibujo: El primero de los dibujos de la ronda
+C 0xa6a8 tiro_color: El color de la ronda
+C 0xa6ab tiros por repasar
+C 0xa6af tiros por repasar
+C 0xa6b3 Ya los hay
+C 0xa6b5 tiro_otro: Ficha y sprite siguientes
+C 0xa6bd hay tiros del jefe
+C 0xa6c3 suena: Toca el sonido A guardando los registros
+C 0xa6c8 tiros por repasar
+C 0xa6cb tiro_sitio: Desde el cuerpo del jefe
+C 0xa6ce tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa6d2 tiro_dibujo: El primero de los dibujos de la ronda
+C 0xa6d5 tiro_color: El color de la ronda
+C 0xa6d8 tiros por repasar
+C 0xa6dc tiros por repasar
+C 0xa6df Ya los hay
+C 0xa6e1 tiro_otro: Ficha y sprite siguientes
+C 0xa6e8 tiros por repasar
+C 0xa6eb jefe 3: que pieza late
+C 0xa6f1 En que sprite esta la cara que late
+C 0xa6f7 sprite 18: las piezas del jefe 3
+C 0xa6fb Uno arriba y otro abajo
+C 0xa704 tiros por repasar
+C 0xa70a 0, y 16 puntos a cada lado
+C 0xa712 y
+C 0xa718 x
+C 0xa71f color
+C 0xa723 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa727 paso en y
+C 0xa72f ya tiene direccion
+C 0xa734 tiros por repasar
+C 0xa738 tiros por repasar
+C 0xa73b Ya los hay
+C 0xa73d tiro_otro: Ficha y sprite siguientes
+C 0xa745 hay tiros del jefe
+C 0xa748 jefe 3: hay tiros
+C 0xa74c ronda (0 a 7)
+C 0xa752 El color de los tiros, por ronda
+C 0xa756 lo que dice la tabla
+C 0xa757 color
+C 0xa766 ronda (0 a 7)
+C 0xa76d tiro_desde
+C 0xa772 y del jefe
+C 0xa776 y
+C 0xa77b x del jefe
+C 0xa77f x
+C 0xa783 y
+C 0xa786 paso en y
+C 0xa789 y
+C 0xa78c x
+C 0xa78f paso en x, o punto del camino
+C 0xa792 x
+C 0xa796 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa79a ya tiene direccion
+C 0xa79e tercio en que esta la nave
+C 0xa7a2 camino elegido
+C 0xa7a6 paso en y
+C 0xa7aa paso en x, o punto del camino
+C 0xa7ae y
+C 0xa7b3 ronda (0 a 7)
+C 0xa7ba Los dibujos del tiro de cada jefe
+C 0xa7c0 DE = la entrada de la tabla
+C 0xa7c5 lo que dice la tabla
+C 0xa7c6 patron
+C 0xa7ca ronda (0 a 7)
+C 0xa7d0 Cuantos tiros, por ronda
+C 0xa7d4 lo que dice la tabla
+C 0xa7d5 tiros por repasar
+C 0xa7d8 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa7e4 ronda (0 a 7)
+C 0xa7ec ya tiene direccion
+C 0xa7f3 ya tiene direccion
+C 0xa7f7 ronda (0 a 7)
+C 0xa7fd Cuantas direcciones se usan, por ronda
+C 0xa807 turno de los valores y tiros
+C 0xa80e 32 direcciones para los jefes 1 y 7
+C 0xa81f lo que dice la tabla
+C 0xa820 paso en y
+C 0xa825 paso en x, o punto del camino
+C 0xa828 ronda (0 a 7)
+C 0xa82d Un paso
+C 0xa82f cuadros del dibujo
+C 0xa832 cuadros del dibujo
+C 0xa837 tiro_sigue: El siguiente
+C 0xa83a cuadros del dibujo
+C 0xa83e tiro_avanza: Su paso
+C 0xa84b y
+C 0xa85b Cuatro dibujos en rueda
+C 0xa85d mata_nave: La nave empieza a estallar
+C 0xa860 ronda (0 a 7)
+C 0xa867 Los dibujos del tiro de cada jefe
+C 0xa86d DE = la entrada de la tabla
+C 0xa86e dibujo
+C 0xa874 lo que dice la tabla
+C 0xa875 patron
+C 0xa878 dibujo
+C 0xa87b dibujo
+C 0xa880 dibujo
+C 0xa883 tiros por repasar
+C 0xa887 tiros por repasar
+C 0xa88c tiro_otro: Ficha y sprite siguientes
+C 0xa88f tiro: Uno
+C 0xa892 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa899 ronda (0 a 7)
+C 0xa89f Cuantos tiros, por ronda
+C 0xa8a4 tiros perdidos
+C 0xa8a8 tiros perdidos
+C 0xa8ac Jefe 3, dos
+C 0xa8b0 hay tiros del jefe
+C 0xa8b3 los tiros ya han vuelto a salir
+C 0xa8b6 tiros perdidos
+C 0xa8b9 tiro_limpia: Ficha a cero y sprite fuera
+C 0xa8bc ronda (0 a 7)
+C 0xa8c1 Los dos
+C 0xa8c6 Los quince
+C 0xa8cb Los quince
+C 0xa8ce tiro_sigue: El siguiente
+C 0xa8d1 tiros perdidos
+C 0xa8d5 tiros perdidos
+C 0xa8da tiro_sigue: El siguiente
+C 0xa8df tiros perdidos
+C 0xa8e2 tiros recolocados
+C 0xa8e5 ya se ha cambiado de columna
+C 0xa8e8 tiro_sigue: El siguiente
+C 0xa8eb tiros perdidos
+C 0xa8ef tiros perdidos
+C 0xa8f4 tiro_sigue: El siguiente
+C 0xa8f9 tiros perdidos
+C 0xa8fc jefe 3: hay tiros
+C 0xa8ff hay tiros del jefe
+C 0xa903 ronda (0 a 7)
+C 0xa908 Ya han vuelto una vez?
+C 0xa90c Ya han vuelto una vez?
+C 0xa90e tiro_fuera: A borrar
+C 0xa911 los tiros ya han vuelto a salir
+C 0xa915 tiro_fuera: A borrar
+C 0xa918 ya se ha cambiado de columna
+C 0xa91c Su x
+C 0xa91f ya se ha cambiado de columna
+C 0xa928 columna de tiros
+C 0xa92b columna de tiros
+C 0xa932 Cuatro filas de salidas
+C 0xa938 DE = la entrada de la tabla
+C 0xa939 tiro que se recoloca
+C 0xa940 lo que dice la tabla
+C 0xa941 x
+C 0xa948 tiro que se recoloca
+C 0xa94c tiro que se recoloca
+C 0xa951 A que velocidad cae
+C 0xa955 tiro que se recoloca
+C 0xa958 turno de los valores y tiros
+C 0xa95f turno de los valores y tiros
+C 0xa965 Las velocidades de los que caen desde arriba
+C 0xa969 lo que dice la tabla
+C 0xa96a paso en y
+C 0xa96d paso en x, o punto del camino
+C 0xa971 tiros recolocados
+C 0xa975 tiros recolocados
+C 0xa97a tiro_sigue: El siguiente
+C 0xa97f tiros recolocados
+C 0xa982 tiro que se recoloca
+C 0xa987 los tiros ya han vuelto a salir
+C 0xa98a hay tiros del jefe
+C 0xa98d tiro_sigue: El siguiente
+C 0xa992 bolas por repasar
+C 0xa995 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa99d bola: 0 colocar, 1 espera, 2 vuela, 3 aparcada
+C 0xa9af tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xa9b3 las bolas ya estan repartidas
+C 0xa9b7 Lo que espera su tanda
+C 0xa9b9 tanda
+C 0xa9bd bolas repartidas
+C 0xa9c8 tanda
+C 0xa9cd Lo que espera cada tanda
+C 0xa9d1 lo que dice la tabla
+C 0xa9d2 cuadros que espera
+C 0xa9d5 bola: 0 colocar, 1 espera, 2 vuela, 3 aparcada
+C 0xa9d9 bolas por repasar
+C 0xa9dd bolas por repasar
+C 0xa9e0 Ya no se reparten mas
+C 0xa9e2 tiro_otro: Ficha y sprite siguientes
+C 0xa9e5 bolas repartidas
+C 0xa9e9 bolas repartidas
+C 0xa9ec bola: Una
+C 0xa9f1 las bolas ya estan repartidas
+C 0xa9f6 bolas repartidas
+C 0xa9fa cuadros que espera
+C 0xa9fd cuadros que espera
+C 0xaa01 bola_otra: La siguiente
+C 0xaa04 tanda
+C 0xaa0a Una lista por tanda
+C 0xaa10 DE = la entrada de la tabla
+C 0xaa1a y del jefe
+C 0xaa1e y
+C 0xaa23 x del jefe
+C 0xaa27 x
+C 0xaa2a tanda
+C 0xaa2f El dibujo de cada tanda
+C 0xaa34 patron
+C 0xaa3b turno de la salida de las bolas
+C 0xaa3f turno de la salida de las bolas
+C 0xaa44 Una de seis direcciones, por turno
+C 0xaa48 turno de la salida de las bolas
+C 0xaa4b tanda
+C 0xaa51 Una lista por tanda
+C 0xaa57 DE = la entrada de la tabla
+C 0xaa58 turno de la salida de las bolas
+C 0xaa60 lo que dice la tabla
+C 0xaa61 paso en y
+C 0xaa66 paso en x, o punto del camino
+C 0xaa69 bola: 0 colocar, 1 espera, 2 vuela, 3 aparcada
+C 0xaa6c turno de la salida de las bolas
+C 0xaa70 turno de la salida de las bolas
+C 0xaa75 La siguiente
+C 0xaa79 turno de la salida de las bolas
+C 0xaa7f cuadros del dibujo
+C 0xaa82 cuadros del dibujo
+C 0xaa87 La siguiente
+C 0xaa8a cuadros del dibujo
+C 0xaa8e tiro_avanza: Su paso
+C 0xaa96 y
+C 0xaaa6 La siguiente
+C 0xaaa8 mata_nave: La nave empieza a estallar
+C 0xaaab bolas por repasar
+C 0xaaaf bolas por repasar
+C 0xaab3 tiro_otro: Ficha y sprite siguientes
+C 0xaab6 bola: Una
+C 0xaab9 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xaac0 tiro_limpia: Ficha a cero y sprite fuera
+C 0xaac3 dibujo
+C 0xaac7 cuadros del dibujo
+C 0xaacb cuadros que espera
+C 0xaadb tanda
+C 0xaadf La otra tanda
+C 0xaae2 tiros recolocados
+C 0xaae6 tiros recolocados
+C 0xaaed bola: 0 colocar, 1 espera, 2 vuela, 3 aparcada
+C 0xaaf1 bola_otra: La siguiente
+C 0xab0b tiros recolocados
+C 0xab0e bola_otra: La siguiente
+C 0xab11 tiros perdidos
+C 0xab15 tiros perdidos
+C 0xab1a Las siete, a empezar
+C 0xab1c bola: 0 colocar, 1 espera, 2 vuela, 3 aparcada
+C 0xab20 bola_otra: La siguiente
+C 0xab3a tiros perdidos
+C 0xab3d bola_otra: La siguiente
+C 0xab42 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xab46 Un paso cada dos vueltas
+C 0xab49 jefe 6: cuadros desde el ultimo tiro
+C 0xab4d jefe 6: cuadros desde el ultimo tiro
+C 0xab56 jefe 6: cuadros desde el ultimo tiro
+C 0xab59 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xab5d x del jefe
+C 0xab62 x
+C 0xab65 jefe 6: turno
+C 0xab6e x
+C 0xab71 x
+C 0xab7c color
+C 0xab83 ya tiene direccion
+C 0xab86 ya tiene direccion
+C 0xab8b tiro6_otro: El siguiente
+C 0xab8e ya tiene direccion
+C 0xab9f tercio en que esta la nave
+C 0xaba2 x
+C 0xabb7 tercio en que esta la nave
+C 0xabbb Uno de ocho caminos
+C 0xabc2 tercio en que esta la nave
+C 0xabc8 Uno de ocho caminos
+C 0xabcd camino elegido
+C 0xabd0 camino elegido
+C 0xabd6 Ocho caminos
+C 0xabdc DE = la entrada de la tabla
+C 0xabde paso en x, o punto del camino
+C 0xabec Avanza por la lista
+C 0xabf4 y
+C 0xabf8 y
+C 0xabfc x
+C 0xac00 x
+C 0xac08 y
+C 0xac10 tiro: 0 libre, 1 en vuelo, 2 fuera
+C 0xac14 ya tiene direccion
+C 0xac18 tercio en que esta la nave
+C 0xac1c camino elegido
+C 0xac20 paso en x, o punto del camino
+C 0xac24 patron
+C 0xac28 color
+C 0xac2f choque_bala: La bala o el tiro IY contra la nave
+C 0xac32 El punto siguiente
+C 0xac34 mata_nave: La nave empieza a estallar
+C 0xac37 paso en x, o punto del camino
+C 0xac44 jefe 6: turno
+C 0xac4a jefe 6: turno
+C 0xac4e tiro6: Uno
+C 0xaf36 calla: Silencio, guardando los registros
+C 0xaf39 pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0xaf3f espera: HL cuadros parado
+C 0xaf42 ha caido la nave
+C 0xaf49 1: la vuelta final de jefes
+C 0xaf4f ronda (0 a 7)
+C 0xaf57 ronda (0 a 7)
+C 0xaf5e Modo 0
+C 0xaf6c ronda (0 a 7)
+C 0xaf72 ronda (0 a 7)
+C 0xaf79 Modo 0
+C 0xaf7d 1: la vuelta final de jefes
+C 0xaf81 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xaf85 naves de reserva
+C 0xaf8f partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xaf97 los datos del otro jugador
+C 0xafa3 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xafa6 ronda (0 a 7)
+C 0xafad 1: la vuelta final de jefes
+C 0xafb8 ronda (0 a 7)
+C 0xafbd 1: la vuelta final de jefes
+C 0xafc1 game_over: Letrero, musica 7 y 560 cuadros
+C 0xafc4 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xafcc los datos del otro jugador
+C 0xafd8 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xafdd partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xafe0 modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xafe3 el disparo corta la presentacion
+C 0xafe6 marcador de partida (0, el de la portada)
+C 0xafe9 sprite 0: y de la nave
+C 0xafec x de la nave
+C 0xaff5 todo el bloque, a cero
+C 0xaff8 los datos del otro jugador
+C 0xaffc naves de reserva
+C 0xb016 Uno
+C 0xb018 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xb020 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xb024 pantalla_limpia: Borde negro, letras a 0 y sprites fuera
+C 0xb027 graficos_portada: Letras y colores de la portada en los tres tercios
+C 0xb02c suena: Toca el sonido A guardando los registros
+C 0xb02f "GAME OVER", "PLAYER 1 GAME OVER" y "PLAYER 2 GAME OVER"
+C 0xb032 partida: 0 ninguna, 1 un jugador, 2 y 3 dos, y a quien le toca
+C 0xb037 En el centro
+C 0xb03e En el centro
+C 0xb049 LDIRVM
+C 0xb04f espera: HL cuadros parado
+C 0xb052 calla: Silencio, guardando los registros
+C 0xb057 marcador de partida (0, el de la portada)
+C 0xb05a modo: 0 portada y entrada, 1 ronda, 2 tienda, 3 ronda 8, 4 fin de ronda
+C 0xb05d sprite 0: y de la nave
+C 0xb060 x de la nave

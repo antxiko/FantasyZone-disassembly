@@ -1,0 +1,10 @@
+0x4010  # copia de la rutina de la ranura; la llama 0x4030
+0x402A  # INIT de la cabecera del cartucho
+0x40B7  # la interrupcion: 0x40A3 la cuelga de H.KEYI (0xFD9A)
+0x43E3  # `ret`: 0x43DE la mete en la pila como vuelta del `jp (hl)` de 0x43E2
+!tabla 0x43E4 4   # 0x43E2 jp (hl): los cuatro cuadrantes de la direccion
+!tabla 0x49FC 48  # 0x49FB jp (hl): las notas del canal A
+!tabla 0x4B89 37  # 0x4B88 jp (hl): las notas del canal B
+!tabla 0x4CB3 9   # 0x4CB2 jp (hl): las notas del canal C
+!tabla 0x6959 7   # 0x6958 jp (hl): estados de (ix+5)
+!tabla 0x9AA6 6   # 0x9AA5 jp (hl): estados de 0xEBEB
